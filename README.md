@@ -19,12 +19,9 @@ https://your-domain.com/{username}/{site-slug}
 - An editor for introductions, about text, skills, projects, experience,
   contact details, and social links
 - Profile image and PDF résumé uploads through Vercel Blob
-- All 120 CommonFunLib themes, including their original background patterns
-- All 80 CommonFunLib font choices, loaded locally through `next/font`
+- All 120 bundled themes, including their background patterns
+- All 80 bundled font choices, loaded locally through `next/font`
 - Public, responsive portfolio pages with their own metadata
-
-The theme and font catalog is sourced from
-[`AJ4200/CommonFunLib`](https://github.com/AJ4200/CommonFunLib/tree/master/cfl-web/src/lib).
 
 ## Stack
 

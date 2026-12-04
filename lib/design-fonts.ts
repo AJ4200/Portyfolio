@@ -95,7 +95,7 @@ const fonts: Record<string, Font> = {
     cssVariable: "--font-nunito",
     fallback: "system-ui, sans-serif",
     vibe: "Default friendly utility mode.",
-    sample: "CommonFunLib keeps it comfy.",
+    sample: "The interface keeps it comfy.",
   },
   Bangers: {
     name: "Bangers",

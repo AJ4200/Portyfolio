@@ -4,8 +4,8 @@ import type {
   SiteRecord,
   ThemeId,
 } from "@/lib/types";
-import { getFonts } from "@/lib/commonfun-fonts";
-import { getThemes } from "@/lib/commonfun-themes";
+import { getFonts } from "@/lib/design-fonts";
+import { getThemes } from "@/lib/design-themes";
 
 export const RESERVED_USERNAMES = new Set([
   "admin",

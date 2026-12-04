@@ -1,0 +1,93 @@
+import { readFile } from "node:fs/promises";
+import { neon } from "@neondatabase/serverless";
+
+async function loadLocalEnvironment() {
+  try {
+    const contents = await readFile(".env", "utf8");
+    for (const line of contents.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const separator = trimmed.indexOf("=");
+      if (separator < 1) continue;
+      const key = trimmed.slice(0, separator).trim();
+      const value = trimmed
+        .slice(separator + 1)
+        .trim()
+        .replace(/^(['"])(.*)\1$/, "$2");
+      if (!process.env[key]) process.env[key] = value;
+    }
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+}
+
+await loadLocalEnvironment();
+
+const connectionString =
+  process.env.DATABASE_URL_UNPOOLED ??
+  process.env.DATABASE_URL ??
+  process.env.POSTGRES_URL;
+
+if (!connectionString) {
+  throw new Error("Set DATABASE_URL before initializing Portyfolio.");
+}
+
+const sql = neon(connectionString);
+const statements = [
+  () => sql`CREATE EXTENSION IF NOT EXISTS pgcrypto`,
+  () => sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_users (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email TEXT NOT NULL UNIQUE,
+      username TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      avatar_url TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `,
+  () => sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `,
+  () => sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_sites (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      slug TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT,
+      is_published BOOLEAN NOT NULL DEFAULT FALSE,
+      theme TEXT NOT NULL DEFAULT 'Vanilla',
+      font TEXT NOT NULL DEFAULT 'Nunito',
+      content JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (user_id, slug)
+    )
+  `,
+  () => sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_sessions_user_id_idx
+    ON portyfolio_sessions(user_id)
+  `,
+  () => sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_sites_user_id_idx
+    ON portyfolio_sites(user_id)
+  `,
+  () => sql`
+    ALTER TABLE portyfolio_sites
+    ALTER COLUMN theme SET DEFAULT 'Vanilla',
+    ALTER COLUMN font SET DEFAULT 'Nunito'
+  `,
+];
+
+for (const run of statements) {
+  await run();
+}
+
+console.log("Portyfolio database is ready.");

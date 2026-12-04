@@ -41,10 +41,27 @@ const statements = [
       email TEXT NOT NULL UNIQUE,
       username TEXT NOT NULL UNIQUE,
       name TEXT NOT NULL,
-      password_hash TEXT NOT NULL,
+      password_hash TEXT,
       avatar_url TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `,
+  () => sql`
+    ALTER TABLE portyfolio_users
+    ALTER COLUMN password_hash DROP NOT NULL
+  `,
+  () => sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_oauth_accounts (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      provider TEXT NOT NULL,
+      provider_account_id TEXT NOT NULL,
+      provider_email TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (provider, provider_account_id),
+      UNIQUE (provider, user_id)
     )
   `,
   () => sql`
@@ -70,6 +87,10 @@ const statements = [
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       UNIQUE (user_id, slug)
     )
+  `,
+  () => sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_oauth_accounts_user_id_idx
+    ON portyfolio_oauth_accounts(user_id)
   `,
   () => sql`
     CREATE INDEX IF NOT EXISTS portyfolio_sessions_user_id_idx

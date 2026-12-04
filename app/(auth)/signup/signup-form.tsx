@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { signUpAction, type AuthState } from "@/app/auth-actions";
+import { GoogleSignIn } from "@/components/google-sign-in";
 
 const initialState: AuthState = {};
 
@@ -10,6 +11,7 @@ export function SignupForm() {
 
   return (
     <form className="auth-form" action={action}>
+      <GoogleSignIn />
       <label>
         <span>Your name</span>
         <input

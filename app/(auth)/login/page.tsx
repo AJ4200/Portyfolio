@@ -10,8 +10,19 @@ export const metadata = {
   title: "Sign in",
 };
 
-export default async function LoginPage() {
+const oauthMessages: Record<string, string> = {
+  cancelled: "Google sign-in was cancelled.",
+  "not-configured": "Google sign-in is not configured on this deployment yet.",
+  failed: "Google sign-in could not be completed. Please try again.",
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ oauthError?: string }>;
+}) {
   if (await getCurrentUser()) redirect("/dashboard");
+  const { oauthError } = await searchParams;
 
   return (
     <main className="auth-page pattern-surface">
@@ -22,6 +33,11 @@ export default async function LoginPage() {
           <h1>Pick up where you left off.</h1>
           <p>Your sites, drafts, and next ideas are waiting.</p>
         </div>
+        {oauthError && (
+          <p className="form-error oauth-message" role="alert">
+            {oauthMessages[oauthError] ?? oauthMessages.failed}
+          </p>
+        )}
         <LoginForm />
         <p className="auth-switch">
           New to Portyfolio? <Link href="/signup">Create an account</Link>

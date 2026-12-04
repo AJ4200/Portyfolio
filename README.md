@@ -12,8 +12,8 @@ https://your-domain.com/{username}/{site-slug}
 
 ## What is included
 
-- Email and password sign-up, sign-in, expiring database-backed sessions, and
-  sign-out
+- Email/password and Google sign-up and sign-in, account linking by verified
+  email, expiring database-backed sessions, and sign-out
 - A dashboard for creating and managing multiple independent portfolio sites
 - Draft and published states
 - An editor for introductions, about text, skills, projects, experience,
@@ -37,6 +37,9 @@ Copy `.env.example` to `.env` and provide:
 ```env
 DATABASE_URL=postgresql://...
 BLOB_READ_WRITE_TOKEN=...
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+APP_URL=https://your-domain.com
 ```
 
 `DATABASE_URL_UNPOOLED` is preferred when available. `POSTGRES_URL` is also
@@ -44,6 +47,24 @@ accepted as a fallback.
 
 Passwords are hashed with Node.js scrypt. Raw passwords are never stored.
 Session tokens are stored as SHA-256 hashes.
+
+Google OAuth uses authorization-code flow with state verification and PKCE.
+Google-only accounts do not need or receive a password.
+
+## Google account setup
+
+1. Create a Web application OAuth client in Google Cloud Console.
+2. Add the exact authorized redirect URI:
+   `https://your-domain.com/api/auth/google/callback`.
+3. For local development, also add
+   `http://localhost:3000/api/auth/google/callback`.
+4. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `APP_URL` in `.env` and
+   in the deployment environment.
+5. Optionally set `GOOGLE_REDIRECT_URI` to override the callback derived from
+   `APP_URL`.
+
+If Google is not configured, the rest of the authentication system continues
+to work and users see a clear setup message.
 
 ## Database
 
@@ -69,7 +90,8 @@ Then open `http://localhost:3000`.
 ## Deploying
 
 1. Deploy the repository to Vercel.
-2. Add `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` to the project environment.
+2. Add the database, Blob, and Google OAuth variables to the project
+   environment.
 3. Run `pnpm db:init` once with access to that Neon database.
 4. Create an account, create a site, and publish it from the dashboard.
 

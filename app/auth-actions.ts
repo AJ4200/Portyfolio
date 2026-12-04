@@ -83,10 +83,13 @@ export async function signInAction(
     LIMIT 1
   `;
   const user = users[0] as
-    | { id: string; password_hash: string }
+    | { id: string; password_hash: string | null }
     | undefined;
 
-  if (!user || !(await verifyPassword(password, user.password_hash))) {
+  if (
+    !user?.password_hash ||
+    !(await verifyPassword(password, user.password_hash))
+  ) {
     return { error: "Email or password is incorrect." };
   }
 

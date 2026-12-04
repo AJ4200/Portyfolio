@@ -1,0 +1,84 @@
+import { neon } from "@neondatabase/serverless";
+
+let schemaPromise: Promise<void> | undefined;
+
+export function getDatabase() {
+  const connectionString =
+    process.env.DATABASE_URL_UNPOOLED ??
+    process.env.DATABASE_URL ??
+    process.env.POSTGRES_URL;
+
+  if (!connectionString) {
+    throw new Error(
+      "A Neon connection string is required. Set DATABASE_URL in your environment.",
+    );
+  }
+
+  return neon(connectionString);
+}
+
+export async function ensureDatabase() {
+  if (!schemaPromise) {
+    schemaPromise = createSchema().catch((error) => {
+      schemaPromise = undefined;
+      throw error;
+    });
+  }
+
+  await schemaPromise;
+}
+
+async function createSchema() {
+  const sql = getDatabase();
+
+  await sql`CREATE EXTENSION IF NOT EXISTS pgcrypto`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_users (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email TEXT NOT NULL UNIQUE,
+      username TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      avatar_url TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_sites (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      slug TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT,
+      is_published BOOLEAN NOT NULL DEFAULT FALSE,
+      theme TEXT NOT NULL DEFAULT 'Vanilla',
+      font TEXT NOT NULL DEFAULT 'Nunito',
+      content JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (user_id, slug)
+    )
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_sessions_user_id_idx
+    ON portyfolio_sessions(user_id)
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_sites_user_id_idx
+    ON portyfolio_sites(user_id)
+  `;
+  await sql`
+    ALTER TABLE portyfolio_sites
+    ALTER COLUMN theme SET DEFAULT 'Vanilla',
+    ALTER COLUMN font SET DEFAULT 'Nunito'
+  `;
+}

@@ -1,0 +1,180 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { ensureDatabase, getDatabase } from "@/lib/db";
+import {
+  isFont,
+  isTheme,
+  slugify,
+} from "@/lib/site";
+import { createSite, deleteSite } from "@/lib/sites";
+import type { Experience, Project, SiteContent } from "@/lib/types";
+import { cleanUrl, isSiteSlug } from "@/lib/validation";
+
+export type SiteFormState = {
+  error?: string;
+  message?: string;
+};
+
+export async function createSiteAction(
+  _previousState: SiteFormState,
+  formData: FormData,
+): Promise<SiteFormState> {
+  const user = await requireUser();
+  const title = String(formData.get("title") ?? "").trim();
+  const slug = slugify(String(formData.get("slug") || title));
+
+  if (title.length < 2 || title.length > 80) {
+    return { error: "Give the site a title between 2 and 80 characters." };
+  }
+  if (!isSiteSlug(slug)) {
+    return {
+      error: "Use 3–48 lowercase letters, numbers, or hyphens for the site URL.",
+    };
+  }
+
+  await ensureDatabase();
+  const sql = getDatabase();
+  const existing = await sql`
+    SELECT id
+    FROM portyfolio_sites
+    WHERE user_id = ${user.id}::uuid AND slug = ${slug}
+    LIMIT 1
+  `;
+  if (existing.length) {
+    return { error: "You already have a site with that address." };
+  }
+
+  const site = await createSite(user.id, user.name, slug, title);
+  revalidatePath("/dashboard");
+  redirect(`/dashboard/sites/${site.id}`);
+}
+
+function parseProjects(raw: string): Project[] {
+  try {
+    const values: unknown = JSON.parse(raw);
+    if (!Array.isArray(values)) return [];
+    return values
+      .filter((value): value is Record<string, unknown> => !!value)
+      .slice(0, 12)
+      .map((value) => ({
+        name: String(value.name ?? "").slice(0, 100),
+        description: String(value.description ?? "").slice(0, 500),
+        url: value.url ? cleanUrl(String(value.url)) : "",
+        tags: String(value.tags ?? "").slice(0, 200),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function parseExperience(raw: string): Experience[] {
+  try {
+    const values: unknown = JSON.parse(raw);
+    if (!Array.isArray(values)) return [];
+    return values
+      .filter((value): value is Record<string, unknown> => !!value)
+      .slice(0, 12)
+      .map((value) => ({
+        role: String(value.role ?? "").slice(0, 100),
+        company: String(value.company ?? "").slice(0, 100),
+        period: String(value.period ?? "").slice(0, 100),
+        description: String(value.description ?? "").slice(0, 500),
+      }));
+  } catch {
+    return [];
+  }
+}
+
+export async function saveSiteAction(
+  _previousState: SiteFormState,
+  formData: FormData,
+): Promise<SiteFormState> {
+  const user = await requireUser();
+  const siteId = String(formData.get("siteId") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const slug = slugify(String(formData.get("slug") ?? ""));
+  const theme = String(formData.get("theme") ?? "Vanilla");
+  const font = String(formData.get("font") ?? "Nunito");
+
+  if (!title || title.length > 80 || !isSiteSlug(slug)) {
+    return { error: "Check the site title and URL before saving." };
+  }
+  if (!isTheme(theme) || !isFont(font)) {
+    return { error: "Choose a valid theme and font." };
+  }
+
+  let content: SiteContent;
+  try {
+    content = {
+      eyebrow: String(formData.get("eyebrow") ?? "").slice(0, 100),
+      headline: String(formData.get("headline") ?? "").slice(0, 180),
+      bio: String(formData.get("bio") ?? "").slice(0, 600),
+      location: String(formData.get("location") ?? "").slice(0, 100),
+      email: String(formData.get("email") ?? "").slice(0, 160),
+      website: cleanUrl(String(formData.get("website") ?? "")),
+      github: cleanUrl(String(formData.get("github") ?? "")),
+      linkedin: cleanUrl(String(formData.get("linkedin") ?? "")),
+      x: cleanUrl(String(formData.get("x") ?? "")),
+      profileImageUrl: String(
+        formData.get("profileImageUrl") ?? "",
+      ).slice(0, 1000),
+      resumeUrl: String(formData.get("resumeUrl") ?? "").slice(0, 1000),
+      about: String(formData.get("about") ?? "").slice(0, 2000),
+      skills: String(formData.get("skills") ?? "").slice(0, 500),
+      projects: parseProjects(String(formData.get("projects") ?? "[]")),
+      experience: parseExperience(
+        String(formData.get("experience") ?? "[]"),
+      ),
+    };
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "Check the links provided.",
+    };
+  }
+
+  await ensureDatabase();
+  const sql = getDatabase();
+  const existing = await sql`
+    SELECT id
+    FROM portyfolio_sites
+    WHERE user_id = ${user.id}::uuid
+      AND slug = ${slug}
+      AND id <> ${siteId}::uuid
+    LIMIT 1
+  `;
+  if (existing.length) {
+    return { error: "Another one of your sites already uses that URL." };
+  }
+
+  const rows = await sql`
+    UPDATE portyfolio_sites
+    SET
+      slug = ${slug},
+      title = ${title},
+      description = ${String(formData.get("description") ?? "").slice(0, 180)},
+      is_published = ${formData.get("isPublished") === "on"},
+      theme = ${theme},
+      font = ${font},
+      content = ${JSON.stringify(content)}::jsonb,
+      updated_at = NOW()
+    WHERE id = ${siteId}::uuid AND user_id = ${user.id}::uuid
+    RETURNING id
+  `;
+
+  if (!rows.length) return { error: "That site no longer exists." };
+
+  revalidatePath(`/dashboard/sites/${siteId}`);
+  revalidatePath(`/${user.username}/${slug}`);
+  return { message: "Changes saved." };
+}
+
+export async function deleteSiteAction(formData: FormData) {
+  const user = await requireUser();
+  const siteId = String(formData.get("siteId") ?? "");
+  await deleteSite(user.id, siteId);
+  revalidatePath("/dashboard");
+  redirect("/dashboard");
+}

@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "./landing.css";
 @import "./auth.css";
+@import "./dashboard.css";
+@import "./portfolio.css";
 
 :root {
   --background: #f7f6f1;

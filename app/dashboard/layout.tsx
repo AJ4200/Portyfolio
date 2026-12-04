@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { signOutAction } from "@/app/auth-actions";
+import { Logo } from "@/components/logo";
+import { requireUser } from "@/lib/auth";
+
+export default async function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const user = await requireUser();
+
+  return (
+    <main className="dashboard-shell">
+      <header className="dashboard-header">
+        <Logo />
+        <nav>
+          <Link href="/dashboard">My sites</Link>
+          <span className="account-pill" title={user.email}>
+            {user.name.slice(0, 1).toUpperCase()}
+          </span>
+          <form action={signOutAction}>
+            <button className="signout-button" type="submit">
+              Sign out
+            </button>
+          </form>
+        </nav>
+      </header>
+      {children}
+    </main>
+  );
+}

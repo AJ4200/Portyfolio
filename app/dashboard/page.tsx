@@ -4,6 +4,8 @@ import { requireUser } from "@/lib/auth";
 import { themes } from "@/lib/site";
 import { countPublishedSites, listSites } from "@/lib/sites";
 
+export const instant = false;
+
 export const metadata = {
   title: "Your sites",
 };

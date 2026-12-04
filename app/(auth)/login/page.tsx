@@ -4,6 +4,8 @@ import { LoginForm } from "./login-form";
 import { Logo } from "@/components/logo";
 import { getCurrentUser } from "@/lib/auth";
 
+export const instant = false;
+
 export const metadata = {
   title: "Sign in",
 };

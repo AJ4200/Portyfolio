@@ -4,6 +4,8 @@ import { SignupForm } from "./signup-form";
 import { Logo } from "@/components/logo";
 import { getCurrentUser } from "@/lib/auth";
 
+export const instant = false;
+
 export const metadata = {
   title: "Create your account",
 };

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { PortfolioSite } from "@/components/portfolio-site";
 import { getPublishedSite } from "@/lib/sites";
 
+export const instant = false;
+
 type PublicSitePageProps = {
   params: Promise<{
     username: string;

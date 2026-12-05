@@ -44,6 +44,64 @@ type EditorSnapshot = {
 
 const initialState: SiteFormState = {};
 
+async function cropProfileImage(file: File) {
+  const bitmap = await createImageBitmap(file);
+  const size = Math.min(bitmap.width, bitmap.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Image processing is unavailable.");
+  context.drawImage(
+    bitmap,
+    (bitmap.width - size) / 2,
+    (bitmap.height - size) / 2,
+    size,
+    size,
+    0,
+    0,
+    512,
+    512,
+  );
+  bitmap.close();
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (result) => (result ? resolve(result) : reject(new Error("Crop failed."))),
+      "image/webp",
+      0.88,
+    );
+  });
+  return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.webp`, {
+    type: "image/webp",
+  });
+}
+
+function uploadWithProgress(
+  formData: FormData,
+  onProgress: (progress: number) => void,
+) {
+  return new Promise<{ url?: string; used?: number; limit?: number; error?: string }>(
+    (resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open("POST", "/api/upload");
+      request.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          onProgress(Math.round((event.loaded / event.total) * 100));
+        }
+      };
+      request.onload = () => {
+        try {
+          resolve(JSON.parse(request.responseText));
+        } catch {
+          reject(new Error("The upload response was invalid."));
+        }
+      };
+      request.onerror = () => reject(new Error("The upload did not complete."));
+      request.send(formData);
+    },
+  );
+}
+
 function contrastRatio(foreground: string, background: string) {
   const luminance = (hex: string) => {
     const channels = hex
@@ -94,6 +152,8 @@ export function SiteEditor({
     null,
   );
   const [uploadError, setUploadError] = useState("");
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [storageUsage, setStorageUsage] = useState({ used: 0, limit: 100 * 1024 * 1024 });
   const [showOnboarding, setShowOnboarding] = useState(onboarding);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
@@ -168,6 +228,14 @@ export function SiteEditor({
         JSON.parse(localStorage.getItem("portyfolio.recent-fonts") ?? "[]"),
       );
     });
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/upload", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((usage: { used: number; limit: number } | null) => {
+        if (usage) setStorageUsage(usage);
+      });
   }, []);
 
   useEffect(() => {
@@ -344,34 +412,80 @@ export function SiteEditor({
     if (!file) return;
 
     setUploading(kind);
+    setUploadProgress(0);
     setUploadError("");
     const formData = new FormData();
     formData.set("kind", kind);
     formData.set("file", file);
 
     try {
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const result = (await response.json()) as {
-        url?: string;
-        error?: string;
-      };
-      if (!response.ok || !result.url) {
+      if (kind === "profile") {
+        formData.set("file", await cropProfileImage(file));
+      }
+      const previousUrl =
+        kind === "profile" ? content.profileImageUrl : content.resumeUrl;
+      const result = await uploadWithProgress(formData, setUploadProgress);
+      if (!result.url) {
         throw new Error(result.error ?? "The upload did not complete.");
+      }
+      let updatedUsage =
+        result.used && result.limit
+          ? { used: result.used, limit: result.limit }
+          : null;
+      if (previousUrl) {
+        const cleanupResponse = await fetch("/api/upload", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: previousUrl }),
+        });
+        if (cleanupResponse.ok) {
+          const cleanup = (await cleanupResponse.json()) as {
+            used: number;
+            limit: number;
+          };
+          updatedUsage = cleanup;
+        }
       }
       updateContent(
         kind === "profile" ? "profileImageUrl" : "resumeUrl",
         result.url,
       );
+      if (updatedUsage) setStorageUsage(updatedUsage);
     } catch (error) {
       setUploadError(
         error instanceof Error ? error.message : "The upload did not complete.",
       );
     } finally {
       setUploading(null);
+      setUploadProgress(0);
       event.target.value = "";
+    }
+  }
+
+  async function removeUpload(kind: "profile" | "resume") {
+    const url =
+      kind === "profile" ? content.profileImageUrl : content.resumeUrl;
+    if (!url) return;
+    const response = await fetch("/api/upload", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    const result = (await response.json()) as {
+      error?: string;
+      used?: number;
+      limit?: number;
+    };
+    if (!response.ok) {
+      setUploadError(result.error ?? "The file could not be removed.");
+      return;
+    }
+    updateContent(
+      kind === "profile" ? "profileImageUrl" : "resumeUrl",
+      "",
+    );
+    if (result.used !== undefined && result.limit) {
+      setStorageUsage({ used: result.used, limit: result.limit });
     }
   }
 
@@ -765,42 +879,111 @@ export function SiteEditor({
               <span>04</span>
               <div>
                 <h2>Profile files</h2>
-                <p>Add an image and a PDF résumé. Files upload immediately.</p>
+                <p>
+                  Images are center-cropped to a square. Files upload
+                  immediately with progress and can be removed safely.
+                </p>
               </div>
             </div>
+            <div className="storage-meter">
+              <div>
+                <span>
+                  {(storageUsage.used / 1024 / 1024).toFixed(1)} MB used
+                </span>
+                <span>{(storageUsage.limit / 1024 / 1024).toFixed(0)} MB total</span>
+              </div>
+              <i>
+                <span
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      (storageUsage.used / storageUsage.limit) * 100,
+                    )}%`,
+                  }}
+                />
+              </i>
+            </div>
             <div className="upload-grid">
-              <label className="upload-card">
-                <span className="upload-icon">
+              <div className="upload-card">
+                <span
+                  className="upload-icon upload-profile-preview"
+                  style={
+                    content.profileImageUrl
+                      ? {
+                          backgroundImage: `url("${content.profileImageUrl}")`,
+                        }
+                      : undefined
+                  }
+                >
                   {content.profileImageUrl ? "✓" : "↑"}
                 </span>
                 <strong>
                   {uploading === "profile" ? "Uploading…" : "Profile image"}
                 </strong>
                 <small>JPG, PNG, WebP, or AVIF · 8 MB max</small>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
-                  onChange={(event) => upload(event, "profile")}
-                  disabled={uploading !== null}
-                />
-                <span>
+                <label className="upload-trigger">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif"
+                    onChange={(event) => upload(event, "profile")}
+                    disabled={uploading !== null}
+                  />
                   {content.profileImageUrl ? "Replace image" : "Choose image"}
-                </span>
-              </label>
-              <label className="upload-card">
+                </label>
+                {uploading === "profile" && (
+                  <progress max={100} value={uploadProgress}>
+                    {uploadProgress}%
+                  </progress>
+                )}
+                {content.profileImageUrl && (
+                  <button
+                    className="remove-upload"
+                    type="button"
+                    onClick={() => removeUpload("profile")}
+                    disabled={uploading !== null}
+                  >
+                    Remove image
+                  </button>
+                )}
+              </div>
+              <div className="upload-card">
                 <span className="upload-icon">{content.resumeUrl ? "✓" : "↑"}</span>
                 <strong>
                   {uploading === "resume" ? "Uploading…" : "Résumé / CV"}
                 </strong>
                 <small>PDF · 15 MB max</small>
-                <input
-                  type="file"
-                  accept="application/pdf"
-                  onChange={(event) => upload(event, "resume")}
-                  disabled={uploading !== null}
-                />
-                <span>{content.resumeUrl ? "Replace PDF" : "Choose PDF"}</span>
-              </label>
+                <div className="upload-trigger-row">
+                  <label className="upload-trigger">
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      onChange={(event) => upload(event, "resume")}
+                      disabled={uploading !== null}
+                    />
+                    {content.resumeUrl ? "Replace PDF" : "Choose PDF"}
+                  </label>
+                  {content.resumeUrl && (
+                    <a href={content.resumeUrl} target="_blank" rel="noreferrer">
+                      Preview
+                    </a>
+                  )}
+                </div>
+                {uploading === "resume" && (
+                  <progress max={100} value={uploadProgress}>
+                    {uploadProgress}%
+                  </progress>
+                )}
+                {content.resumeUrl && (
+                  <button
+                    className="remove-upload"
+                    type="button"
+                    onClick={() => removeUpload("resume")}
+                    disabled={uploading !== null}
+                  >
+                    Remove PDF
+                  </button>
+                )}
+              </div>
             </div>
             {uploadError && (
               <p className="form-error upload-error" role="alert">

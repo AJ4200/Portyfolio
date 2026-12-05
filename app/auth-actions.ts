@@ -12,6 +12,20 @@ import { RESERVED_USERNAMES, slugify } from "@/lib/site";
 import { createSite } from "@/lib/sites";
 import { isEmail, isUsername } from "@/lib/validation";
 import { sendVerificationEmail } from "@/lib/email";
+import { headers } from "next/headers";
+import { createHash } from "node:crypto";
+import { rateLimit } from "@/lib/rate-limit";
+
+async function authRateKey(kind: string, identity: string) {
+  const headerStore = await headers();
+  const source =
+    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    headerStore.get("user-agent") ||
+    "anonymous";
+  return createHash("sha256")
+    .update(`${kind}:${identity}:${source}`)
+    .digest("hex");
+}
 
 export type AuthState = {
   error?: string;
@@ -25,6 +39,14 @@ export async function signUpAction(
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const username = slugify(String(formData.get("username") ?? ""));
   const password = String(formData.get("password") ?? "");
+  const authLimit = await rateLimit(
+    await authRateKey("signup", email),
+    5,
+    15 * 60,
+  );
+  if (!authLimit.allowed) {
+    return { error: "Too many sign-up attempts. Try again in a few minutes." };
+  }
 
   if (name.length < 2 || name.length > 80) {
     return { error: "Enter a name between 2 and 80 characters." };
@@ -82,6 +104,14 @@ export async function signInAction(
 ): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const authLimit = await rateLimit(
+    await authRateKey("login", email),
+    10,
+    15 * 60,
+  );
+  if (!authLimit.allowed) {
+    return { error: "Too many sign-in attempts. Try again in a few minutes." };
+  }
 
   if (!isEmail(email) || !password) {
     return { error: "Enter your email and password." };

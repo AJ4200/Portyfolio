@@ -139,8 +139,32 @@ async function createSchema() {
     )
   `;
   await sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_rate_limits (
+      key_hash TEXT PRIMARY KEY,
+      count INTEGER NOT NULL,
+      window_started_at TIMESTAMPTZ NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_site_reports (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      site_id UUID NOT NULL REFERENCES portyfolio_sites(id) ON DELETE CASCADE,
+      reason TEXT NOT NULL,
+      details TEXT NOT NULL,
+      reporter_hash TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'dismissed')),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      reviewed_at TIMESTAMPTZ
+    )
+  `;
+  await sql`
     CREATE INDEX IF NOT EXISTS portyfolio_contact_messages_owner_id_idx
     ON portyfolio_contact_messages(owner_id, created_at DESC)
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_site_reports_status_idx
+    ON portyfolio_site_reports(status, created_at DESC)
   `;
   await sql`
     CREATE INDEX IF NOT EXISTS portyfolio_site_revisions_site_id_idx

@@ -23,6 +23,9 @@ export default async function DashboardLayout({
           <Link href="/dashboard/settings">Settings</Link>
           <Link href="/dashboard/messages">Inbox</Link>
           <Link href="/dashboard/analytics">Analytics</Link>
+          {user.email === process.env.ADMIN_EMAIL && (
+            <Link href="/dashboard/moderation">Moderation</Link>
+          )}
           <span className="account-pill" title={user.email}>
             {user.name.slice(0, 1).toUpperCase()}
           </span>

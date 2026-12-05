@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import ReactMarkdown from "react-markdown";
 import { PortfolioContactForm } from "@/components/portfolio-contact-form";
 import { PortfolioAnalytics } from "@/components/portfolio-analytics";
+import { ReportSite } from "@/components/report-site";
 import { fonts, themes } from "@/lib/site";
 import type { SiteRecord } from "@/lib/types";
 
@@ -317,6 +318,7 @@ export function PortfolioSite({
             <span>© {new Date().getFullYear()} {ownerName}</span>
             <Link href="/">Made with Portyfolio</Link>
           </div>
+          <ReportSite siteId={site.id} />
         </div>
       </footer>
     </main>

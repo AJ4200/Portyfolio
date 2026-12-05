@@ -43,6 +43,7 @@ GOOGLE_CLIENT_SECRET=...
 APP_URL=https://your-domain.com
 RESEND_API_KEY=re_...
 EMAIL_FROM=Portyfolio <hello@your-domain.com>
+ADMIN_EMAIL=admin@your-domain.com
 ```
 
 `DATABASE_URL_UNPOOLED` is preferred when available. `POSTGRES_URL` is also

@@ -3,6 +3,7 @@ import { del, list, put } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureDatabase, getDatabase } from "@/lib/db";
+import { rateLimit, requestFingerprint } from "@/lib/rate-limit";
 
 const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
 const MAX_RESUME_SIZE = 15 * 1024 * 1024;
@@ -41,6 +42,17 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+  const bucket = await rateLimit(
+    `upload:${user.id}:${requestFingerprint(request)}`,
+    30,
+    3600,
+  );
+  if (!bucket.allowed) {
+    return NextResponse.json(
+      { error: "Too many uploads. Try again later." },
+      { status: 429 },
+    );
   }
 
   const formData = await request.formData();

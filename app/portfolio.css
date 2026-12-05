@@ -534,6 +534,48 @@
   text-transform: uppercase;
 }
 
+.portfolio-report {
+  margin-top: 24px;
+  color: var(--portfolio-muted);
+  font-size: 10px;
+}
+
+.portfolio-report > button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 9px;
+  text-decoration: underline;
+}
+
+.portfolio-report form {
+  display: grid;
+  max-width: 520px;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.portfolio-report select,
+.portfolio-report textarea {
+  width: 100%;
+  border: 1px solid currentColor;
+  padding: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.portfolio-report form button {
+  justify-self: start;
+  border: 1px solid currentColor;
+  padding: 8px 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
 @media (max-width: 800px) {
   .portfolio-container {
     width: calc(100% - 36px);

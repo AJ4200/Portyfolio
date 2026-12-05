@@ -54,6 +54,13 @@ const sections = [
     ],
   },
   {
+    title: "Abuse reports and moderation",
+    content: [
+      "Visitors may report published sites for abuse, impersonation, spam, copyright concerns, or other issues. A report stores the selected reason, optional detail, site, and a one-way network fingerprint used for rate limiting; no raw IP address is included.",
+      "Configured moderators can dismiss reports or unpublish a site. Report data is retained only as needed to review and improve service safety.",
+    ],
+  },
+  {
     title: "Changes to this policy",
     content: [
       "This policy may be updated as authentication, storage, publishing, or infrastructure changes. The date at the top of the page identifies the latest revision.",

@@ -1,8 +1,15 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { ensureDatabase, getDatabase } from "@/lib/db";
+import { rateLimit, requestFingerprint } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const bucket = await rateLimit(
+    `analytics:${requestFingerprint(request)}`,
+    120,
+    60,
+  );
+  if (!bucket.allowed) return NextResponse.json({ recorded: false }, { status: 429 });
   const userAgent = request.headers.get("user-agent") ?? "";
   if (/bot|crawler|spider|preview/i.test(userAgent)) {
     return NextResponse.json({ recorded: false });

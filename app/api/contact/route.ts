@@ -1,8 +1,20 @@
 import { NextResponse } from "next/server";
 import { ensureDatabase, getDatabase } from "@/lib/db";
 import { isEmail } from "@/lib/validation";
+import { rateLimit, requestFingerprint } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const bucket = await rateLimit(
+    `contact:${requestFingerprint(request)}`,
+    8,
+    3600,
+  );
+  if (!bucket.allowed) {
+    return NextResponse.json(
+      { error: `Too many messages. Try again in ${bucket.retryAfter} seconds.` },
+      { status: 429, headers: { "Retry-After": String(bucket.retryAfter) } },
+    );
+  }
   const body = (await request.json()) as {
     siteId?: string;
     name?: string;

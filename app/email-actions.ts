@@ -9,6 +9,9 @@ import {
   sendVerificationEmail,
 } from "@/lib/email";
 import { isEmail } from "@/lib/validation";
+import { createHash } from "node:crypto";
+import { headers } from "next/headers";
+import { rateLimit } from "@/lib/rate-limit";
 
 export type EmailActionState = {
   error?: string;
@@ -38,6 +41,16 @@ export async function requestPasswordResetAction(
 ): Promise<EmailActionState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!isEmail(email)) return { error: "Enter a valid email address." };
+  const headerStore = await headers();
+  const fingerprint = createHash("sha256")
+    .update(
+      `${email}:${headerStore.get("x-forwarded-for") ?? headerStore.get("user-agent") ?? "anonymous"}`,
+    )
+    .digest("hex");
+  const limit = await rateLimit(`password-reset:${fingerprint}`, 5, 3600);
+  if (!limit.allowed) {
+    return { error: "Too many reset requests. Try again later." };
+  }
 
   await ensureDatabase();
   const sql = getDatabase();

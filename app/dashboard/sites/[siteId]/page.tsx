@@ -22,8 +22,10 @@ export async function generateMetadata({
 
 export default async function SiteEditorPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ siteId: string }>;
+  searchParams: Promise<{ onboarding?: string }>;
 }) {
   const user = await requireUser();
   const { siteId } = await params;
@@ -32,5 +34,12 @@ export default async function SiteEditorPage({
   const site = await getOwnedSite(user.id, siteId);
   if (!site) notFound();
 
-  return <SiteEditor site={site} username={user.username} />;
+  const { onboarding } = await searchParams;
+  return (
+    <SiteEditor
+      site={site}
+      username={user.username}
+      onboarding={onboarding === "1"}
+    />
+  );
 }

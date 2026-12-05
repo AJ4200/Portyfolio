@@ -11,6 +11,7 @@ import {
   upsertGoogleUser,
 } from "@/lib/google-auth";
 import { isEmail } from "@/lib/validation";
+import { createSite, listSites } from "@/lib/sites";
 
 function safeEqual(left: string, right: string) {
   const leftBuffer = Buffer.from(left);
@@ -86,5 +87,17 @@ export async function GET(request: NextRequest) {
 
   const user = await upsertGoogleUser(profile);
   await createSession(String(user.id));
+  const sites = await listSites(String(user.id));
+  if (!sites.length) {
+    const site = await createSite(
+      String(user.id),
+      profile.name,
+      "portfolio",
+      `${profile.name}'s portfolio`,
+    );
+    return NextResponse.redirect(
+      new URL(`/dashboard/sites/${site.id}?onboarding=1`, request.url),
+    );
+  }
   return NextResponse.redirect(new URL("/dashboard", request.url));
 }

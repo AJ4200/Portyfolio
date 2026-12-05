@@ -337,6 +337,64 @@
   background: #f4f3ee;
 }
 
+.onboarding-checklist {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr auto;
+  gap: 30px;
+  align-items: center;
+  border-bottom: 1px solid #c9c7bd;
+  padding: 30px max(24px, calc((100vw - 1320px) / 2));
+  background: #e4f2c9;
+}
+
+.onboarding-checklist h2 {
+  margin: 8px 0 0;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.onboarding-checklist ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.onboarding-checklist li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.onboarding-checklist li span {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid #7f9670;
+  border-radius: 50%;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.onboarding-checklist li.complete span {
+  background: #26331d;
+  color: #fff;
+}
+
+.onboarding-dismiss {
+  border: 0;
+  padding: 8px 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 11px;
+  text-decoration: underline;
+}
+
 .editor-topbar {
   position: sticky;
   z-index: 15;
@@ -886,6 +944,11 @@
     align-items: flex-start;
     gap: 14px;
     padding: 14px;
+  }
+
+  .onboarding-checklist {
+    grid-template-columns: 1fr;
+    padding-inline: 22px;
   }
 
   .editor-topbar > div:first-child {

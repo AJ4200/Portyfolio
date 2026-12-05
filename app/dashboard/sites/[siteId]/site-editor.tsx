@@ -20,11 +20,12 @@ import type {
 type Props = {
   site: SiteRecord;
   username: string;
+  onboarding?: boolean;
 };
 
 const initialState: SiteFormState = {};
 
-export function SiteEditor({ site, username }: Props) {
+export function SiteEditor({ site, username, onboarding = false }: Props) {
   const [state, action, pending] = useActionState(
     saveSiteAction,
     initialState,
@@ -41,6 +42,7 @@ export function SiteEditor({ site, username }: Props) {
     null,
   );
   const [uploadError, setUploadError] = useState("");
+  const [showOnboarding, setShowOnboarding] = useState(onboarding);
   const selectedTheme =
     themes.find((option) => option.id === theme) ?? themes[0];
   const visibleThemes = themes.filter((option) =>
@@ -142,6 +144,35 @@ export function SiteEditor({ site, username }: Props) {
           </button>
         </div>
       </div>
+      {showOnboarding && (
+        <section className="onboarding-checklist" aria-label="Setup checklist">
+          <div>
+            <p className="eyebrow">Your first Portyfolio</p>
+            <h2>Three small steps. One site ready to share.</h2>
+          </div>
+          <ol>
+            <li className={content.headline ? "complete" : ""}>
+              <span>1</span>
+              Make the introduction yours
+            </li>
+            <li className={content.projects.length ? "complete" : ""}>
+              <span>2</span>
+              Add one project
+            </li>
+            <li className={isPublished ? "complete" : ""}>
+              <span>3</span>
+              Publish when it feels right
+            </li>
+          </ol>
+          <button
+            className="onboarding-dismiss"
+            type="button"
+            onClick={() => setShowOnboarding(false)}
+          >
+            Hide checklist
+          </button>
+        </section>
+      )}
 
       <div className="editor-workspace">
         <form id="site-editor" className="editor-form" action={action}>

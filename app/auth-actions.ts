@@ -9,6 +9,7 @@ import {
 } from "@/lib/auth";
 import { ensureDatabase, getDatabase } from "@/lib/db";
 import { RESERVED_USERNAMES, slugify } from "@/lib/site";
+import { createSite } from "@/lib/sites";
 import { isEmail, isUsername } from "@/lib/validation";
 
 export type AuthState = {
@@ -60,7 +61,13 @@ export async function signUpAction(
     RETURNING id
   `;
   await createSession(String(users[0].id));
-  redirect("/dashboard");
+  const site = await createSite(
+    String(users[0].id),
+    name,
+    "portfolio",
+    `${name}'s portfolio`,
+  );
+  redirect(`/dashboard/sites/${site.id}?onboarding=1`);
 }
 
 export async function signInAction(

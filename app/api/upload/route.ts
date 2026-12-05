@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   }
 
   const isImage =
-    kind === "profile" &&
+    ["profile", "project"].includes(kind) &&
     ["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type);
   const isResume = kind === "resume" && file.type === "application/pdf";
   if (!isImage && !isResume) {
@@ -131,6 +131,9 @@ export async function DELETE(request: Request) {
       AND (
         content->>'profileImageUrl' = ${body.url}
         OR content->>'resumeUrl' = ${body.url}
+        OR content->'projects' @> ${JSON.stringify([
+          { imageUrl: body.url },
+        ])}::jsonb
       )
   `;
   const usageCount = Number(rows[0]?.usage_count ?? 0);

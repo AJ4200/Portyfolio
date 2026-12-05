@@ -1100,6 +1100,124 @@
   color: transparent;
 }
 
+.project-image-upload {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.project-image-preview {
+  width: 72px;
+  height: 56px;
+  border: 1px dashed #b9b7ae;
+  border-radius: 7px;
+  background-color: #f0efe9;
+  background-position: center;
+  background-size: cover;
+}
+
+.nav-order-list {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-order-list > div {
+  display: grid;
+  grid-template-columns: 34px 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid #d2d0c7;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: #fffefa;
+}
+
+.nav-order-list span {
+  color: #999b92;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.nav-order-list strong {
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.nav-order-list button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d1cfc6;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.nav-contact-toggle {
+  margin-top: 18px;
+}
+
+.message-list {
+  display: grid;
+  gap: 14px;
+}
+
+.message-list article {
+  display: grid;
+  grid-template-columns: 0.45fr 1.55fr;
+  gap: 25px;
+  border: 1px solid #cbc9c0;
+  border-left: 4px solid #71914f;
+  border-radius: 10px;
+  padding: 20px;
+  background: #fffefa;
+}
+
+.message-list article.read {
+  border-left-color: #d0cec5;
+  opacity: 0.76;
+}
+
+.message-list article > div:first-child {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.message-list article > div:first-child span,
+.message-list article > div:first-child small,
+.message-meta {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.message-list article > p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.message-meta {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+}
+
+.message-meta button {
+  border: 0;
+  border-bottom: 1px solid;
+  padding: 2px 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.empty-inbox {
+  border: 1px dashed #cbc9c0;
+  border-radius: 10px;
+  padding: 70px;
+  color: var(--muted);
+  text-align: center;
+}
+
 .storage-meter {
   margin-bottom: 20px;
 }

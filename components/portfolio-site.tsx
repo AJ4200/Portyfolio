@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import ReactMarkdown from "react-markdown";
+import { PortfolioContactForm } from "@/components/portfolio-contact-form";
 import { fonts, themes } from "@/lib/site";
 import type { SiteRecord } from "@/lib/types";
 
@@ -40,6 +42,12 @@ export function PortfolioSite({
     "--portfolio-pattern": theme.colors.pattern,
     fontFamily: font.stack,
   } as CSSProperties;
+  const navLabels: Record<string, string> = {
+    work: "Work",
+    about: "About",
+    experience: "Experience",
+    contact: "Contact",
+  };
 
   return (
     <main className={`portfolio-site ${fontClassName ?? ""}`} style={variables}>
@@ -49,9 +57,11 @@ export function PortfolioSite({
           <span />
         </Link>
         <div>
-          <a href="#work">Work</a>
-          <a href="#about">About</a>
-          {site.content.email && <a href={`mailto:${site.content.email}`}>Contact</a>}
+          {site.content.navOrder.map((section) => (
+            <a href={`#${section}`} key={section}>
+              {navLabels[section] ?? section}
+            </a>
+          ))}
         </div>
       </nav>
 
@@ -120,7 +130,9 @@ export function PortfolioSite({
             <h2>About</h2>
           </div>
           <div className="portfolio-about-content">
-            <p>{site.content.about}</p>
+            <div className="portfolio-markdown">
+              <ReactMarkdown>{site.content.about}</ReactMarkdown>
+            </div>
             {skills.length > 0 && (
               <div className="portfolio-skills">
                 {skills.map((skill) => (
@@ -146,7 +158,17 @@ export function PortfolioSite({
                   <span>{project.tags}</span>
                 </div>
                 <div className="portfolio-project-shape" aria-hidden="true">
-                  <span>{project.name.slice(0, 1)}</span>
+                  {project.imageUrl ? (
+                    <Image
+                      src={project.imageUrl}
+                      alt=""
+                      fill
+                      sizes="(max-width: 800px) 90vw, 520px"
+                      unoptimized
+                    />
+                  ) : (
+                    <span>{project.name.slice(0, 1)}</span>
+                  )}
                 </div>
                 <div className="portfolio-project-copy">
                   <h3>
@@ -170,7 +192,7 @@ export function PortfolioSite({
       )}
 
       {site.content.experience.length > 0 && (
-        <section className="portfolio-experience portfolio-container">
+        <section className="portfolio-experience portfolio-container" id="experience">
           <div className="portfolio-section-label">
             <span>03</span>
             <h2>Experience</h2>
@@ -189,6 +211,70 @@ export function PortfolioSite({
               </article>
             ))}
           </div>
+        </section>
+      )}
+
+      {site.content.testimonials.length > 0 && (
+        <section className="portfolio-testimonials portfolio-container">
+          <div className="portfolio-section-label">
+            <span>04</span>
+            <h2>Kind words</h2>
+          </div>
+          <div>
+            {site.content.testimonials.map((testimonial, index) => (
+              <blockquote key={`${testimonial.name}-${index}`}>
+                <p>“{testimonial.quote}”</p>
+                <footer>
+                  <strong>{testimonial.name}</strong>
+                  <span>{testimonial.role}</span>
+                </footer>
+              </blockquote>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {(site.content.education.length > 0 ||
+        site.content.certifications.length > 0) && (
+        <section className="portfolio-credentials portfolio-container">
+          <div className="portfolio-section-label">
+            <span>05</span>
+            <h2>Education & credentials</h2>
+          </div>
+          <div className="portfolio-credential-list">
+            {site.content.education.map((item, index) => (
+              <article key={`education-${index}`}>
+                <strong>{item.qualification}</strong>
+                <span>{item.institution}</span>
+                <time>{item.period}</time>
+              </article>
+            ))}
+            {site.content.certifications.map((item, index) => (
+              <article key={`certification-${index}`}>
+                <strong>
+                  {item.url ? (
+                    <a href={item.url} target="_blank" rel="noreferrer">
+                      {item.name} ↗
+                    </a>
+                  ) : (
+                    item.name
+                  )}
+                </strong>
+                <span>{item.issuer}</span>
+                <time>{item.year}</time>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {site.content.contactEnabled && (
+        <section className="portfolio-contact portfolio-container" id="contact">
+          <div className="portfolio-section-label">
+            <span>06</span>
+            <h2>Send a message</h2>
+          </div>
+          <PortfolioContactForm siteId={site.id} />
         </section>
       )}
 

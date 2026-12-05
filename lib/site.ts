@@ -82,6 +82,11 @@ export function defaultSiteContent(name = ""): SiteContent {
     skills: "Product design, Creative development, Strategy",
     projects: [],
     experience: [],
+    testimonials: [],
+    education: [],
+    certifications: [],
+    navOrder: ["work", "about", "experience", "contact"],
+    contactEnabled: true,
   };
 }
 
@@ -115,6 +120,16 @@ export function mergeSiteContent(
     experience: Array.isArray(content?.experience)
       ? content.experience
       : [],
+    testimonials: Array.isArray(content?.testimonials)
+      ? content.testimonials
+      : [],
+    education: Array.isArray(content?.education) ? content.education : [],
+    certifications: Array.isArray(content?.certifications)
+      ? content.certifications
+      : [],
+    navOrder: Array.isArray(content?.navOrder)
+      ? content.navOrder
+      : fallback.navOrder,
   };
 }
 

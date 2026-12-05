@@ -106,6 +106,22 @@ async function createSchema() {
     )
   `;
   await sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_contact_messages (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      site_id UUID NOT NULL REFERENCES portyfolio_sites(id) ON DELETE CASCADE,
+      owner_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      message TEXT NOT NULL,
+      read_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_contact_messages_owner_id_idx
+    ON portyfolio_contact_messages(owner_id, created_at DESC)
+  `;
+  await sql`
     CREATE INDEX IF NOT EXISTS portyfolio_oauth_accounts_user_id_idx
     ON portyfolio_oauth_accounts(user_id)
   `;

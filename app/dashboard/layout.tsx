@@ -21,6 +21,7 @@ export default async function DashboardLayout({
         <nav>
           <Link href="/dashboard">My sites</Link>
           <Link href="/dashboard/settings">Settings</Link>
+          <Link href="/dashboard/messages">Inbox</Link>
           <span className="account-pill" title={user.email}>
             {user.name.slice(0, 1).toUpperCase()}
           </span>

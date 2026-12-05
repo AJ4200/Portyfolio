@@ -109,6 +109,22 @@ const statements = [
     )
   `,
   () => sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_contact_messages (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      site_id UUID NOT NULL REFERENCES portyfolio_sites(id) ON DELETE CASCADE,
+      owner_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      message TEXT NOT NULL,
+      read_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `,
+  () => sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_contact_messages_owner_id_idx
+    ON portyfolio_contact_messages(owner_id, created_at DESC)
+  `,
+  () => sql`
     CREATE INDEX IF NOT EXISTS portyfolio_email_tokens_user_id_idx
     ON portyfolio_email_tokens(user_id)
   `,

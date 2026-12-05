@@ -7,6 +7,7 @@ export type Project = {
   description: string;
   url: string;
   tags: string;
+  imageUrl: string;
 };
 
 export type Experience = {
@@ -14,6 +15,25 @@ export type Experience = {
   company: string;
   period: string;
   description: string;
+};
+
+export type Testimonial = {
+  quote: string;
+  name: string;
+  role: string;
+};
+
+export type Education = {
+  qualification: string;
+  institution: string;
+  period: string;
+};
+
+export type Certification = {
+  name: string;
+  issuer: string;
+  year: string;
+  url: string;
 };
 
 export type SiteContent = {
@@ -32,6 +52,11 @@ export type SiteContent = {
   skills: string;
   projects: Project[];
   experience: Experience[];
+  testimonials: Testimonial[];
+  education: Education[];
+  certifications: Certification[];
+  navOrder: string[];
+  contactEnabled: boolean;
 };
 
 export type AuthUser = {

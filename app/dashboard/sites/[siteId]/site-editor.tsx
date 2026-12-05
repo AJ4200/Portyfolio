@@ -148,7 +148,9 @@ export function SiteEditor({
   const [recentThemes, setRecentThemes] = useState<string[]>([]);
   const [favoriteFonts, setFavoriteFonts] = useState<string[]>([]);
   const [recentFonts, setRecentFonts] = useState<string[]>([]);
-  const [uploading, setUploading] = useState<"profile" | "resume" | null>(
+  const [uploading, setUploading] = useState<
+    "profile" | "resume" | "project" | null
+  >(
     null,
   );
   const [uploadError, setUploadError] = useState("");
@@ -398,6 +400,48 @@ export function SiteEditor({
     }));
   }
 
+  function updateTestimonial(
+    index: number,
+    field: "quote" | "name" | "role",
+    value: string,
+  ) {
+    rememberChange();
+    setContent((current) => ({
+      ...current,
+      testimonials: current.testimonials.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [field]: value } : item,
+      ),
+    }));
+  }
+
+  function updateEducation(
+    index: number,
+    field: "qualification" | "institution" | "period",
+    value: string,
+  ) {
+    rememberChange();
+    setContent((current) => ({
+      ...current,
+      education: current.education.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [field]: value } : item,
+      ),
+    }));
+  }
+
+  function updateCertification(
+    index: number,
+    field: "name" | "issuer" | "year" | "url",
+    value: string,
+  ) {
+    rememberChange();
+    setContent((current) => ({
+      ...current,
+      certifications: current.certifications.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [field]: value } : item,
+      ),
+    }));
+  }
+
   function reorderContent(
     key: "projects" | "experience",
     from: number,
@@ -416,7 +460,8 @@ export function SiteEditor({
 
   async function upload(
     event: ChangeEvent<HTMLInputElement>,
-    kind: "profile" | "resume",
+    kind: "profile" | "resume" | "project",
+    projectIndex?: number,
   ) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -429,11 +474,15 @@ export function SiteEditor({
     formData.set("file", file);
 
     try {
-      if (kind === "profile") {
+      if (kind === "profile" || kind === "project") {
         formData.set("file", await cropProfileImage(file));
       }
       const previousUrl =
-        kind === "profile" ? content.profileImageUrl : content.resumeUrl;
+        kind === "profile"
+          ? content.profileImageUrl
+          : kind === "resume"
+            ? content.resumeUrl
+            : content.projects[projectIndex ?? 0]?.imageUrl ?? "";
       const result = await uploadWithProgress(formData, setUploadProgress);
       if (!result.url) {
         throw new Error(result.error ?? "The upload did not complete.");
@@ -456,10 +505,14 @@ export function SiteEditor({
           updatedUsage = cleanup;
         }
       }
-      updateContent(
-        kind === "profile" ? "profileImageUrl" : "resumeUrl",
-        result.url,
-      );
+      if (kind === "project" && projectIndex !== undefined) {
+        updateProject(projectIndex, "imageUrl", result.url);
+      } else {
+        updateContent(
+          kind === "profile" ? "profileImageUrl" : "resumeUrl",
+          result.url,
+        );
+      }
       if (updatedUsage) setStorageUsage(updatedUsage);
     } catch (error) {
       setUploadError(
@@ -498,6 +551,22 @@ export function SiteEditor({
     if (result.used !== undefined && result.limit) {
       setStorageUsage({ used: result.used, limit: result.limit });
     }
+  }
+
+  async function removeProjectImage(index: number) {
+    const url = content.projects[index]?.imageUrl;
+    if (!url) return;
+    const response = await fetch("/api/upload", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    if (!response.ok) {
+      const result = (await response.json()) as { error?: string };
+      setUploadError(result.error ?? "The project image could not be removed.");
+      return;
+    }
+    updateProject(index, "imageUrl", "");
   }
 
   async function copyPublicLink() {
@@ -624,6 +693,22 @@ export function SiteEditor({
             name="experience"
             value={JSON.stringify(content.experience)}
           />
+          <input
+            type="hidden"
+            name="testimonials"
+            value={JSON.stringify(content.testimonials)}
+          />
+          <input
+            type="hidden"
+            name="education"
+            value={JSON.stringify(content.education)}
+          />
+          <input
+            type="hidden"
+            name="certifications"
+            value={JSON.stringify(content.certifications)}
+          />
+          <input type="hidden" name="navOrder" value={content.navOrder.join(",")} />
 
           <section className="editor-section">
             <div className="editor-section-heading">
@@ -1187,6 +1272,36 @@ export function SiteEditor({
                         placeholder="Strategy, React, Brand"
                       />
                     </label>
+                    <div className="project-image-upload field-wide">
+                      <div
+                        className="project-image-preview"
+                        style={
+                          project.imageUrl
+                            ? { backgroundImage: `url("${project.imageUrl}")` }
+                            : undefined
+                        }
+                      />
+                      <label className="upload-trigger">
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/avif"
+                          onChange={(event) =>
+                            upload(event, "project", index)
+                          }
+                          disabled={uploading !== null}
+                        />
+                        {project.imageUrl ? "Replace cover" : "Add cover image"}
+                      </label>
+                      {project.imageUrl && (
+                        <button
+                          className="remove-upload"
+                          type="button"
+                          onClick={() => removeProjectImage(index)}
+                        >
+                          Remove cover
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -1197,7 +1312,13 @@ export function SiteEditor({
                   onClick={() =>
                     updateContent("projects", [
                       ...content.projects,
-                      { name: "", description: "", url: "", tags: "" },
+                      {
+                        name: "",
+                        description: "",
+                        url: "",
+                        tags: "",
+                        imageUrl: "",
+                      },
                     ])
                   }
                 >
@@ -1345,6 +1466,284 @@ export function SiteEditor({
           <section className="editor-section">
             <div className="editor-section-heading">
               <span>08</span>
+              <div>
+                <h2>Testimonials</h2>
+                <p>Add trusted voices that explain the experience of working with you.</p>
+              </div>
+            </div>
+            <div className="repeatable-list">
+              {content.testimonials.map((testimonial, index) => (
+                <div className="repeatable-item" key={index}>
+                  <div className="repeatable-heading">
+                    <strong>Testimonial {String(index + 1).padStart(2, "0")}</strong>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateContent(
+                          "testimonials",
+                          content.testimonials.filter((_, i) => i !== index),
+                        )
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div className="editor-fields">
+                    <label className="field-label field-wide">
+                      <span>Quote</span>
+                      <textarea
+                        className="field-textarea"
+                        value={testimonial.quote}
+                        onChange={(event) =>
+                          updateTestimonial(index, "quote", event.target.value)
+                        }
+                        rows={3}
+                      />
+                    </label>
+                    <label className="field-label">
+                      <span>Name</span>
+                      <input
+                        className="field-input"
+                        value={testimonial.name}
+                        onChange={(event) =>
+                          updateTestimonial(index, "name", event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="field-label">
+                      <span>Role / company</span>
+                      <input
+                        className="field-input"
+                        value={testimonial.role}
+                        onChange={(event) =>
+                          updateTestimonial(index, "role", event.target.value)
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+              <button
+                className="add-repeatable"
+                type="button"
+                onClick={() =>
+                  updateContent("testimonials", [
+                    ...content.testimonials,
+                    { quote: "", name: "", role: "" },
+                  ])
+                }
+              >
+                + Add testimonial
+              </button>
+            </div>
+          </section>
+
+          <section className="editor-section">
+            <div className="editor-section-heading">
+              <span>09</span>
+              <div>
+                <h2>Education & credentials</h2>
+                <p>List formal study, awards, certifications, and useful proof links.</p>
+              </div>
+            </div>
+            <div className="repeatable-list">
+              {content.education.map((item, index) => (
+                <div className="repeatable-item" key={`education-${index}`}>
+                  <div className="repeatable-heading">
+                    <strong>Education {String(index + 1).padStart(2, "0")}</strong>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateContent(
+                          "education",
+                          content.education.filter((_, i) => i !== index),
+                        )
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div className="editor-fields">
+                    <label className="field-label">
+                      <span>Qualification</span>
+                      <input
+                        className="field-input"
+                        value={item.qualification}
+                        onChange={(event) =>
+                          updateEducation(index, "qualification", event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="field-label">
+                      <span>Institution</span>
+                      <input
+                        className="field-input"
+                        value={item.institution}
+                        onChange={(event) =>
+                          updateEducation(index, "institution", event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="field-label field-wide">
+                      <span>Period</span>
+                      <input
+                        className="field-input"
+                        value={item.period}
+                        onChange={(event) =>
+                          updateEducation(index, "period", event.target.value)
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+              <button
+                className="add-repeatable"
+                type="button"
+                onClick={() =>
+                  updateContent("education", [
+                    ...content.education,
+                    { qualification: "", institution: "", period: "" },
+                  ])
+                }
+              >
+                + Add education
+              </button>
+              {content.certifications.map((item, index) => (
+                <div className="repeatable-item" key={`certification-${index}`}>
+                  <div className="repeatable-heading">
+                    <strong>Credential {String(index + 1).padStart(2, "0")}</strong>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateContent(
+                          "certifications",
+                          content.certifications.filter((_, i) => i !== index),
+                        )
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div className="editor-fields">
+                    <label className="field-label">
+                      <span>Name</span>
+                      <input
+                        className="field-input"
+                        value={item.name}
+                        onChange={(event) =>
+                          updateCertification(index, "name", event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="field-label">
+                      <span>Issuer</span>
+                      <input
+                        className="field-input"
+                        value={item.issuer}
+                        onChange={(event) =>
+                          updateCertification(index, "issuer", event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="field-label">
+                      <span>Year</span>
+                      <input
+                        className="field-input"
+                        value={item.year}
+                        onChange={(event) =>
+                          updateCertification(index, "year", event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="field-label">
+                      <span>Proof URL</span>
+                      <input
+                        className="field-input"
+                        value={item.url}
+                        onChange={(event) =>
+                          updateCertification(index, "url", event.target.value)
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+              <button
+                className="add-repeatable"
+                type="button"
+                onClick={() =>
+                  updateContent("certifications", [
+                    ...content.certifications,
+                    { name: "", issuer: "", year: "", url: "" },
+                  ])
+                }
+              >
+                + Add credential
+              </button>
+            </div>
+          </section>
+
+          <section className="editor-section">
+            <div className="editor-section-heading">
+              <span>10</span>
+              <div>
+                <h2>Navigation & contact</h2>
+                <p>Choose section order and let visitors send a private message.</p>
+              </div>
+            </div>
+            <div className="nav-order-list">
+              {content.navOrder.map((section, index) => (
+                <div key={section}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <strong>{section}</strong>
+                  <button
+                    type="button"
+                    disabled={index === 0}
+                    onClick={() => {
+                      const next = [...content.navOrder];
+                      [next[index - 1], next[index]] = [next[index], next[index - 1]];
+                      updateContent("navOrder", next);
+                    }}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    disabled={index === content.navOrder.length - 1}
+                    onClick={() => {
+                      const next = [...content.navOrder];
+                      [next[index], next[index + 1]] = [
+                        next[index + 1],
+                        next[index],
+                      ];
+                      updateContent("navOrder", next);
+                    }}
+                  >
+                    ↓
+                  </button>
+                </div>
+              ))}
+            </div>
+            <label className="publish-toggle nav-contact-toggle">
+              <input
+                name="contactEnabled"
+                type="checkbox"
+                checked={content.contactEnabled}
+                onChange={(event) =>
+                  updateContent("contactEnabled", event.target.checked)
+                }
+              />
+              <span>
+                <strong>Enable the contact form</strong>
+                <small>Messages arrive privately in your dashboard inbox.</small>
+              </span>
+            </label>
+          </section>
+
+          <section className="editor-section">
+            <div className="editor-section-heading">
+              <span>11</span>
               <div>
                 <h2>Links</h2>
                 <p>Connect the places where people can learn more or get in touch.</p>

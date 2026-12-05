@@ -10,7 +10,14 @@ import {
   slugify,
 } from "@/lib/site";
 import { createSite, deleteSite } from "@/lib/sites";
-import type { Experience, Project, SiteContent } from "@/lib/types";
+import type {
+  Certification,
+  Education,
+  Experience,
+  Project,
+  SiteContent,
+  Testimonial,
+} from "@/lib/types";
 import { cleanUrl, isSiteSlug } from "@/lib/validation";
 import { isEmail } from "@/lib/validation";
 
@@ -65,6 +72,7 @@ function parseProjects(raw: string): Project[] {
         description: String(value.description ?? "").slice(0, 500),
         url: value.url ? cleanUrl(String(value.url)) : "",
         tags: String(value.tags ?? "").slice(0, 200),
+        imageUrl: String(value.imageUrl ?? "").slice(0, 1000),
       }));
   } catch {
     return [];
@@ -87,6 +95,49 @@ function parseExperience(raw: string): Experience[] {
   } catch {
     return [];
   }
+}
+
+function parseTestimonials(raw: string): Testimonial[] {
+    const values = JSON.parse(raw) as unknown;
+    return Array.isArray(values)
+      ? values.slice(0, 12).map((value) => {
+          const item = value as Record<string, unknown>;
+          return {
+            quote: String(item.quote ?? "").slice(0, 700),
+            name: String(item.name ?? "").slice(0, 100),
+            role: String(item.role ?? "").slice(0, 140),
+          };
+        })
+      : [];
+}
+
+function parseEducation(raw: string): Education[] {
+    const values = JSON.parse(raw) as unknown;
+    return Array.isArray(values)
+      ? values.slice(0, 8).map((value) => {
+          const item = value as Record<string, unknown>;
+          return {
+            qualification: String(item.qualification ?? "").slice(0, 140),
+            institution: String(item.institution ?? "").slice(0, 140),
+            period: String(item.period ?? "").slice(0, 100),
+          };
+        })
+      : [];
+}
+
+function parseCertifications(raw: string): Certification[] {
+    const values = JSON.parse(raw) as unknown;
+    return Array.isArray(values)
+      ? values.slice(0, 12).map((value) => {
+          const item = value as Record<string, unknown>;
+          return {
+            name: String(item.name ?? "").slice(0, 140),
+            issuer: String(item.issuer ?? "").slice(0, 140),
+            year: String(item.year ?? "").slice(0, 60),
+            url: item.url ? cleanUrl(String(item.url)) : "",
+          };
+        })
+      : [];
 }
 
 export async function saveSiteAction(
@@ -129,6 +180,18 @@ export async function saveSiteAction(
       experience: parseExperience(
         String(formData.get("experience") ?? "[]"),
       ),
+      testimonials: parseTestimonials(
+        String(formData.get("testimonials") ?? "[]"),
+      ),
+      education: parseEducation(String(formData.get("education") ?? "[]")),
+      certifications: parseCertifications(
+        String(formData.get("certifications") ?? "[]"),
+      ),
+      navOrder: String(formData.get("navOrder") ?? "")
+        .split(",")
+        .filter(Boolean)
+        .slice(0, 6),
+      contactEnabled: formData.get("contactEnabled") === "on",
     };
   } catch (error) {
     return {

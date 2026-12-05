@@ -120,3 +120,59 @@ export async function listPublishedPortfolioUrls() {
     updatedAt: new Date(String(row.updated_at)),
   }));
 }
+
+export async function getAnalyticsSummary(userId: string) {
+  await ensureDatabase();
+  const sql = getDatabase();
+  const [sites, referrers, devices] = await Promise.all([
+    sql`
+      SELECT
+        s.id,
+        s.title,
+        s.slug,
+        COUNT(e.id)::int AS visits
+      FROM portyfolio_sites s
+      LEFT JOIN portyfolio_analytics_events e
+        ON e.site_id = s.id
+        AND e.visitor_day >= CURRENT_DATE - INTERVAL '29 days'
+      WHERE s.user_id = ${userId}::uuid
+      GROUP BY s.id, s.title, s.slug
+      ORDER BY visits DESC
+    `,
+    sql`
+      SELECT COALESCE(e.referrer_host, 'Direct / unknown') AS source, COUNT(*)::int AS visits
+      FROM portyfolio_analytics_events e
+      JOIN portyfolio_sites s ON s.id = e.site_id
+      WHERE s.user_id = ${userId}::uuid
+        AND e.visitor_day >= CURRENT_DATE - INTERVAL '29 days'
+      GROUP BY source
+      ORDER BY visits DESC
+      LIMIT 8
+    `,
+    sql`
+      SELECT e.device, COUNT(*)::int AS visits
+      FROM portyfolio_analytics_events e
+      JOIN portyfolio_sites s ON s.id = e.site_id
+      WHERE s.user_id = ${userId}::uuid
+        AND e.visitor_day >= CURRENT_DATE - INTERVAL '29 days'
+      GROUP BY e.device
+      ORDER BY visits DESC
+    `,
+  ]);
+  return {
+    sites: sites.map((site) => ({
+      id: String(site.id),
+      title: String(site.title),
+      slug: String(site.slug),
+      visits: Number(site.visits),
+    })),
+    referrers: referrers.map((source) => ({
+      source: String(source.source),
+      visits: Number(source.visits),
+    })),
+    devices: devices.map((device) => ({
+      device: String(device.device),
+      visits: Number(device.visits),
+    })),
+  };
+}

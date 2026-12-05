@@ -121,8 +121,24 @@ const statements = [
     )
   `,
   () => sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_analytics_events (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      site_id UUID NOT NULL REFERENCES portyfolio_sites(id) ON DELETE CASCADE,
+      visitor_day DATE NOT NULL,
+      visitor_hash TEXT NOT NULL,
+      referrer_host TEXT,
+      device TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (site_id, visitor_day, visitor_hash)
+    )
+  `,
+  () => sql`
     CREATE INDEX IF NOT EXISTS portyfolio_contact_messages_owner_id_idx
     ON portyfolio_contact_messages(owner_id, created_at DESC)
+  `,
+  () => sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_analytics_events_site_day_idx
+    ON portyfolio_analytics_events(site_id, visitor_day DESC)
   `,
   () => sql`
     CREATE INDEX IF NOT EXISTS portyfolio_email_tokens_user_id_idx

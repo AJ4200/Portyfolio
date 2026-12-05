@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import ReactMarkdown from "react-markdown";
 import { PortfolioContactForm } from "@/components/portfolio-contact-form";
+import { PortfolioAnalytics } from "@/components/portfolio-analytics";
 import { fonts, themes } from "@/lib/site";
 import type { SiteRecord } from "@/lib/types";
 
@@ -67,6 +68,7 @@ export function PortfolioSite({
 
   return (
     <main className={`portfolio-site ${fontClassName ?? ""}`} style={variables}>
+      <PortfolioAnalytics siteId={site.id} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

@@ -34,6 +34,13 @@ const sections = [
     ],
   },
   {
+    title: "Privacy-first analytics",
+    content: [
+      "Published portfolios can record one anonymous daily visit per browser and site. Portyfolio stores a one-way hash, the date, device category, and referrer hostname only; it does not store the visitor's IP address, raw identifier, or browsing history.",
+      "A random visitor identifier is kept in local browser storage. The browser's Do Not Track setting suppresses analytics, and clearing site data removes the identifier.",
+    ],
+  },
+  {
     title: "Retention and deletion",
     content: [
       "Account and site records remain stored while needed to operate the service. Expired sessions can be removed automatically, and deleting a site removes its database record and public route.",

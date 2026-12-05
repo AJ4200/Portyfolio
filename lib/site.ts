@@ -10,7 +10,11 @@ import { getThemes } from "@/lib/design-themes";
 export const RESERVED_USERNAMES = new Set([
   "admin",
   "api",
+  "cache",
+  "cookies",
   "dashboard",
+  "eula",
+  "legal",
   "login",
   "logout",
   "privacy",

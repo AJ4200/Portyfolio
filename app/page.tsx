@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/site-footer";
 
 export default function Home() {
   return (
@@ -152,6 +153,7 @@ export default function Home() {
         </Link>
         <Logo />
       </section>
+      <SiteFooter />
     </main>
   );
 }

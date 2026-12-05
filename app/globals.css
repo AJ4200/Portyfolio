@@ -3,6 +3,7 @@
 @import "./auth.css";
 @import "./dashboard.css";
 @import "./portfolio.css";
+@import "./legal.css";
 
 :root {
   --background: #f7f6f1;
@@ -224,6 +225,62 @@ select:focus-visible {
   color: var(--muted);
 }
 
+.site-footer {
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  padding: 22px 24px;
+  background: #151713;
+  color: #c9cbc3;
+}
+
+.site-footer-inner {
+  display: flex;
+  width: min(1180px, 100%);
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-inline: auto;
+}
+
+.site-footer-links {
+  display: flex;
+  gap: 20px;
+  font-family: Consolas, "Liberation Mono", monospace;
+  font-size: 10px;
+}
+
+.site-footer-links a:hover,
+.creator-credit:hover {
+  color: var(--lime);
+}
+
+.site-footer p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+}
+
+.heart-icon {
+  width: 13px;
+  height: 13px;
+  fill: #f36e45;
+}
+
+.creator-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #f7f6f1;
+  font-weight: 750;
+}
+
+.creator-credit svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
 @media (max-width: 600px) {
   .shell {
     width: min(100% - 28px, 1180px);
@@ -231,5 +288,10 @@ select:focus-visible {
 
   .brand-name {
     font-size: 16px;
+  }
+
+  .site-footer-inner {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

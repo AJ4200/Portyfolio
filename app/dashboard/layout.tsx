@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOutAction } from "@/app/auth-actions";
 import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/site-footer";
 import { requireUser } from "@/lib/auth";
 
 export const instant = false;
@@ -29,6 +30,7 @@ export default async function DashboardLayout({
         </nav>
       </header>
       {children}
+      <SiteFooter />
     </main>
   );
 }

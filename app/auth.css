@@ -54,6 +54,12 @@
     transform 150ms ease;
 }
 
+.google-button,
+.auth-switch a,
+.password-help a {
+  min-height: 44px;
+}
+
 .google-button:hover {
   border-color: #898c82;
   transform: translateY(-1px);

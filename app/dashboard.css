@@ -5,6 +5,11 @@
   background-size: 14px 14px;
 }
 
+.theme-option:focus-within {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
 .dashboard-header {
   position: sticky;
   z-index: 20;
@@ -17,6 +22,15 @@
   padding: 0 max(24px, calc((100vw - 1320px) / 2));
   background: rgb(247 246 241 / 92%);
   backdrop-filter: blur(16px);
+}
+
+.editor-history-button,
+.favorite-design,
+.favorite-font,
+.repeatable-heading button,
+.onboarding-dismiss {
+  min-width: 36px;
+  min-height: 36px;
 }
 
 .dashboard-header nav {

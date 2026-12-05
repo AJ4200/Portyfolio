@@ -12,6 +12,7 @@ import {
 import { createSite, deleteSite } from "@/lib/sites";
 import type { Experience, Project, SiteContent } from "@/lib/types";
 import { cleanUrl, isSiteSlug } from "@/lib/validation";
+import { isEmail } from "@/lib/validation";
 
 export type SiteFormState = {
   error?: string;
@@ -133,6 +134,17 @@ export async function saveSiteAction(
     return {
       error: error instanceof Error ? error.message : "Check the links provided.",
     };
+  }
+
+  if (formData.get("isPublished") === "on") {
+    if (!content.headline.trim() || !content.bio.trim()) {
+      return {
+        error: "Add a headline and short introduction before publishing.",
+      };
+    }
+    if (content.email && !isEmail(content.email)) {
+      return { error: "Enter a valid contact email before publishing." };
+    }
   }
 
   await ensureDatabase();

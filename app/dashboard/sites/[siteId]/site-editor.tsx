@@ -193,6 +193,16 @@ export function SiteEditor({
     selectedTheme.colors.foreground,
     selectedTheme.colors.background,
   );
+  const publishChecks = [
+    { label: "Site title", valid: Boolean(title.trim()) },
+    { label: "Headline", valid: Boolean(content.headline.trim()) },
+    { label: "Introduction", valid: Boolean(content.bio.trim()) },
+    { label: "Contact email", valid: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(content.email) },
+    { label: "About story", valid: Boolean(content.about.trim()) },
+    { label: "At least one project", valid: content.projects.length > 0 },
+  ];
+  const publishReady = publishChecks.every((check) => check.valid);
+  const [copied, setCopied] = useState(false);
 
   const snapshot = useMemo<EditorSnapshot>(
     () => ({
@@ -480,6 +490,7 @@ export function SiteEditor({
       setUploadError(result.error ?? "The file could not be removed.");
       return;
     }
+
     updateContent(
       kind === "profile" ? "profileImageUrl" : "resumeUrl",
       "",
@@ -487,6 +498,14 @@ export function SiteEditor({
     if (result.used !== undefined && result.limit) {
       setStorageUsage({ used: result.used, limit: result.limit });
     }
+  }
+
+  async function copyPublicLink() {
+    await navigator.clipboard.writeText(
+      `${window.location.origin}/${username}/${slug}`,
+    );
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
   }
 
   return (
@@ -527,6 +546,20 @@ export function SiteEditor({
               View live ↗
             </Link>
           )}
+          <Link
+            className="button button-ghost button-small"
+            href={`/dashboard/sites/${site.id}/preview`}
+            target="_blank"
+          >
+            Preview draft ↗
+          </Link>
+          <button
+            className="copy-link-button"
+            type="button"
+            onClick={copyPublicLink}
+          >
+            {copied ? "Link copied" : "Copy link"}
+          </button>
           <button
             className="button button-dark button-small"
             type="submit"
@@ -664,6 +697,26 @@ export function SiteEditor({
                   </small>
                 </span>
               </label>
+              <div className={`publish-checklist ${publishReady ? "ready" : ""}`}>
+                <div>
+                  <strong>{publishReady ? "Ready to publish" : "Publish checklist"}</strong>
+                  <span>
+                    {publishChecks.filter((check) => check.valid).length}/
+                    {publishChecks.length} ready
+                  </span>
+                </div>
+                <ul>
+                  {publishChecks.map((check) => (
+                    <li className={check.valid ? "valid" : ""} key={check.label}>
+                      <span>{check.valid ? "✓" : "○"}</span>
+                      {check.label}
+                    </li>
+                  ))}
+                </ul>
+                {!publishReady && isPublished && (
+                  <p>Complete the open items before making this site live.</p>
+                )}
+              </div>
             </div>
           </section>
 

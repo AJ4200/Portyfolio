@@ -87,6 +87,9 @@ export function defaultSiteContent(name = ""): SiteContent {
     certifications: [],
     navOrder: ["work", "about", "experience", "contact"],
     contactEnabled: true,
+    seoTitle: "",
+    seoDescription: "",
+    socialImageUrl: "",
   };
 }
 

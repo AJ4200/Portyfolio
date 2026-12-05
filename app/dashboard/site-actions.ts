@@ -192,6 +192,12 @@ export async function saveSiteAction(
         .filter(Boolean)
         .slice(0, 6),
       contactEnabled: formData.get("contactEnabled") === "on",
+      seoTitle: String(formData.get("seoTitle") ?? "").slice(0, 70),
+      seoDescription: String(formData.get("seoDescription") ?? "").slice(
+        0,
+        180,
+      ),
+      socialImageUrl: cleanUrl(String(formData.get("socialImageUrl") ?? "")),
     };
   } catch (error) {
     return {

@@ -103,3 +103,20 @@ export async function countPublishedSites(userId: string) {
   const sites = await listSites(userId);
   return sites.filter((site: SiteRecord) => site.isPublished).length;
 }
+
+export async function listPublishedPortfolioUrls() {
+  await ensureDatabase();
+  const sql = getDatabase();
+  const rows = await sql`
+    SELECT u.username, s.slug, s.updated_at
+    FROM portyfolio_sites s
+    JOIN portyfolio_users u ON u.id = s.user_id
+    WHERE s.is_published = TRUE
+    ORDER BY s.updated_at DESC
+  `;
+  return rows.map((row) => ({
+    username: String(row.username),
+    slug: String(row.slug),
+    updatedAt: new Date(String(row.updated_at)),
+  }));
+}

@@ -19,17 +19,40 @@ export async function generateMetadata({
   const { username, siteSlug } = await params;
   const result = await getPublishedSite(username, siteSlug);
   if (!result) return { title: "Site not found" };
+  const appUrl = process.env.APP_URL ?? "http://localhost:3000";
+  const publicUrl = new URL(
+    `/${result.username}/${result.site.slug}`,
+    appUrl,
+  ).toString();
+  const title =
+    result.site.content.seoTitle ||
+    `${result.site.title} — ${result.ownerName}`;
+  const description =
+    result.site.content.seoDescription ||
+    result.site.description ||
+    result.site.content.bio;
+  const images = result.site.content.socialImageUrl
+    ? [result.site.content.socialImageUrl]
+    : undefined;
 
   return {
-    title: `${result.site.title} — ${result.ownerName}`,
-    description: result.site.description || result.site.content.bio,
+    title,
+    description,
+    alternates: {
+      canonical: publicUrl,
+    },
     openGraph: {
-      title: result.site.title,
-      description: result.site.description || result.site.content.bio,
+      title,
+      description,
+      url: publicUrl,
       type: "website",
-      images: result.site.content.profileImageUrl
-        ? [result.site.content.profileImageUrl]
-        : [],
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images,
     },
     robots: {
       index: true,

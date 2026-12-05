@@ -1012,6 +1012,57 @@ export function SiteEditor({
             </div>
           </section>
 
+          <section className="editor-section seo-editor-section">
+            <div className="editor-section-heading">
+              <span>12</span>
+              <div>
+                <h2>Search & sharing</h2>
+                <p>Control how search engines and social previews describe this site.</p>
+              </div>
+            </div>
+            <div className="editor-fields">
+              <label className="field-label field-wide">
+                <span>Share title</span>
+                <input
+                  className="field-input"
+                  name="seoTitle"
+                  value={content.seoTitle}
+                  onChange={(event) =>
+                    updateContent("seoTitle", event.target.value)
+                  }
+                  maxLength={70}
+                  placeholder={title}
+                />
+              </label>
+              <label className="field-label field-wide">
+                <span>Share description</span>
+                <textarea
+                  className="field-textarea"
+                  name="seoDescription"
+                  value={content.seoDescription}
+                  onChange={(event) =>
+                    updateContent("seoDescription", event.target.value)
+                  }
+                  maxLength={180}
+                  rows={3}
+                  placeholder={description}
+                />
+              </label>
+              <label className="field-label field-wide">
+                <span>Custom social image URL</span>
+                <input
+                  className="field-input"
+                  name="socialImageUrl"
+                  value={content.socialImageUrl}
+                  onChange={(event) =>
+                    updateContent("socialImageUrl", event.target.value)
+                  }
+                  placeholder="your-domain.com/share-image.png"
+                />
+              </label>
+            </div>
+          </section>
+
           <section className="editor-section">
             <div className="editor-section-heading">
               <span>04</span>

@@ -48,9 +48,31 @@ export function PortfolioSite({
     experience: "Experience",
     contact: "Contact",
   };
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: ownerName,
+    description: site.content.bio,
+    image: site.content.profileImageUrl || undefined,
+    email: site.content.email
+      ? `mailto:${site.content.email}`
+      : undefined,
+    url: site.content.website || undefined,
+    sameAs: [
+      site.content.github,
+      site.content.linkedin,
+      site.content.x,
+    ].filter(Boolean),
+  };
 
   return (
     <main className={`portfolio-site ${fontClassName ?? ""}`} style={variables}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c"),
+        }}
+      />
       <nav className="portfolio-nav portfolio-container">
         <Link href="#top" className="portfolio-wordmark">
           {ownerName}

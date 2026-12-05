@@ -57,6 +57,9 @@ export type SiteContent = {
   certifications: Certification[];
   navOrder: string[];
   contactEnabled: boolean;
+  seoTitle: string;
+  seoDescription: string;
+  socialImageUrl: string;
 };
 
 export type AuthUser = {

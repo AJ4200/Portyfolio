@@ -428,7 +428,34 @@
 
 .editor-topbar-actions {
   display: flex;
+  align-items: center;
   gap: 10px;
+}
+
+.save-status {
+  color: #71805f;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.save-status.dirty {
+  color: #a35c2d;
+}
+
+.editor-history-button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #cfcdc4;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+}
+
+.editor-history-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 
 .editor-workspace {
@@ -688,12 +715,29 @@
   text-transform: uppercase;
 }
 
+.repeatable-heading strong,
+.repeatable-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drag-handle {
+  color: #a0a199;
+  cursor: grab;
+}
+
 .repeatable-heading button {
   border: 0;
   background: transparent;
   color: #ad503d;
   cursor: pointer;
   font-size: 11px;
+}
+
+.repeatable-heading button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 
 .add-repeatable {
@@ -958,6 +1002,10 @@
   }
 
   .editor-topbar-actions .button-ghost {
+    display: none;
+  }
+
+  .save-status {
     display: none;
   }
 

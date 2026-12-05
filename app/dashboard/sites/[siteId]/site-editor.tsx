@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type ChangeEvent } from "react";
+import {
+  useActionState,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type ChangeEvent,
+} from "react";
 import {
   deleteSiteAction,
   saveSiteAction,
@@ -21,6 +29,16 @@ type Props = {
   site: SiteRecord;
   username: string;
   onboarding?: boolean;
+};
+
+type EditorSnapshot = {
+  title: string;
+  slug: string;
+  description: string;
+  theme: ThemeId;
+  font: FontId;
+  isPublished: boolean;
+  content: SiteContent;
 };
 
 const initialState: SiteFormState = {};
@@ -43,20 +61,126 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
   );
   const [uploadError, setUploadError] = useState("");
   const [showOnboarding, setShowOnboarding] = useState(onboarding);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const [autosaveError, setAutosaveError] = useState("");
+  const [autosavePending, startAutosave] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
+  const past = useRef<EditorSnapshot[]>([]);
+  const future = useRef<EditorSnapshot[]>([]);
+  const draggedProject = useRef<number | null>(null);
+  const draggedExperience = useRef<number | null>(null);
   const selectedTheme =
     themes.find((option) => option.id === theme) ?? themes[0];
   const visibleThemes = themes.filter((option) =>
     option.name.toLowerCase().includes(themeSearch.toLowerCase()),
   );
 
+  const snapshot = useMemo<EditorSnapshot>(
+    () => ({
+      title,
+      slug,
+      description,
+      theme,
+      font,
+      isPublished,
+      content,
+    }),
+    [content, description, font, isPublished, slug, theme, title],
+  );
+  const fingerprint = JSON.stringify(snapshot);
+  const [savedFingerprint, setSavedFingerprint] = useState(fingerprint);
+  const isDirty = fingerprint !== savedFingerprint;
+  const saveStatus = autosavePending
+    ? "Saving…"
+    : autosaveError || state.error || (isDirty ? "Unsaved changes" : "All changes saved");
+
+  useEffect(() => {
+    const protectEdits = (event: BeforeUnloadEvent) => {
+      if (!isDirty) return;
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", protectEdits);
+    return () => window.removeEventListener("beforeunload", protectEdits);
+  }, [isDirty]);
+
+  useEffect(() => {
+    if (!isDirty || pending || autosavePending) return;
+    const timer = window.setTimeout(() => {
+      const form = formRef.current;
+      if (!form) return;
+      startAutosave(async () => {
+        const result = await saveSiteAction(
+          initialState,
+          new FormData(form),
+        );
+        if (result.message) {
+          setSavedFingerprint(fingerprint);
+          setAutosaveError("");
+        } else {
+          setAutosaveError(result.error ?? "Autosave failed");
+        }
+      });
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [autosavePending, fingerprint, isDirty, pending]);
+
+  useEffect(() => {
+    if (state.message) {
+      queueMicrotask(() => {
+        setSavedFingerprint(fingerprint);
+        setAutosaveError("");
+      });
+    }
+  }, [fingerprint, state.message]);
+
+  function rememberChange() {
+    past.current = [...past.current.slice(-29), snapshot];
+    future.current = [];
+    setCanUndo(true);
+    setCanRedo(false);
+  }
+
+  function restoreSnapshot(next: EditorSnapshot) {
+    setTitle(next.title);
+    setSlug(next.slug);
+    setDescription(next.description);
+    setTheme(next.theme);
+    setFont(next.font);
+    setIsPublished(next.isPublished);
+    setContent(next.content);
+  }
+
+  function undo() {
+    const previous = past.current.at(-1);
+    if (!previous) return;
+    past.current = past.current.slice(0, -1);
+    future.current = [...future.current, snapshot];
+    restoreSnapshot(previous);
+    setCanUndo(past.current.length > 0);
+    setCanRedo(future.current.length > 0);
+  }
+
+  function redo() {
+    const next = future.current.at(-1);
+    if (!next) return;
+    future.current = future.current.slice(0, -1);
+    past.current = [...past.current, snapshot];
+    restoreSnapshot(next);
+    setCanUndo(past.current.length > 0);
+    setCanRedo(future.current.length > 0);
+  }
+
   function updateContent<Key extends keyof SiteContent>(
     key: Key,
     value: SiteContent[Key],
   ) {
+    rememberChange();
     setContent((current) => ({ ...current, [key]: value }));
   }
 
   function updateProject(index: number, field: keyof Project, value: string) {
+    rememberChange();
     setContent((current) => ({
       ...current,
       projects: current.projects.map((project, projectIndex) =>
@@ -70,12 +194,29 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
     field: keyof Experience,
     value: string,
   ) {
+    rememberChange();
     setContent((current) => ({
       ...current,
       experience: current.experience.map((item, itemIndex) =>
         itemIndex === index ? { ...item, [field]: value } : item,
       ),
     }));
+  }
+
+  function reorderContent(
+    key: "projects" | "experience",
+    from: number,
+    to: number,
+  ) {
+    if (from === to || to < 0) return;
+    rememberChange();
+    setContent((current) => {
+      const items = [...current[key]];
+      const [item] = items.splice(from, 1);
+      if (!item) return current;
+      items.splice(to, 0, item);
+      return { ...current, [key]: items };
+    });
   }
 
   async function upload(
@@ -125,6 +266,27 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
           <h1>{site.title}</h1>
         </div>
         <div className="editor-topbar-actions">
+          <span className={`save-status ${isDirty ? "dirty" : ""}`} role="status">
+            {saveStatus}
+          </span>
+          <button
+            className="editor-history-button"
+            type="button"
+            onClick={undo}
+            disabled={!canUndo}
+            aria-label="Undo last edit"
+          >
+            ↶
+          </button>
+          <button
+            className="editor-history-button"
+            type="button"
+            onClick={redo}
+            disabled={!canRedo}
+            aria-label="Redo last edit"
+          >
+            ↷
+          </button>
           {site.isPublished && (
             <Link
               className="button button-ghost button-small"
@@ -175,7 +337,12 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
       )}
 
       <div className="editor-workspace">
-        <form id="site-editor" className="editor-form" action={action}>
+        <form
+          id="site-editor"
+          ref={formRef}
+          className="editor-form"
+          action={action}
+        >
           <input type="hidden" name="siteId" value={site.id} />
           <input
             type="hidden"
@@ -209,7 +376,10 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
                   className="field-input"
                   name="title"
                   value={title}
-                  onChange={(event) => setTitle(event.target.value)}
+                  onChange={(event) => {
+                    rememberChange();
+                    setTitle(event.target.value);
+                  }}
                   maxLength={80}
                   required
                 />
@@ -221,7 +391,10 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
                   <input
                     name="slug"
                     value={slug}
-                    onChange={(event) => setSlug(event.target.value)}
+                    onChange={(event) => {
+                      rememberChange();
+                      setSlug(event.target.value);
+                    }}
                     pattern="[a-z0-9-]+"
                     minLength={3}
                     maxLength={48}
@@ -235,7 +408,10 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
                   className="field-textarea"
                   name="description"
                   value={description}
-                  onChange={(event) => setDescription(event.target.value)}
+                  onChange={(event) => {
+                    rememberChange();
+                    setDescription(event.target.value);
+                  }}
                   maxLength={180}
                   rows={2}
                 />
@@ -245,7 +421,10 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
                   name="isPublished"
                   type="checkbox"
                   checked={isPublished}
-                  onChange={(event) => setIsPublished(event.target.checked)}
+                  onChange={(event) => {
+                    rememberChange();
+                    setIsPublished(event.target.checked);
+                  }}
                 />
                 <span>
                   <strong>Publish this site</strong>
@@ -286,7 +465,10 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
                     name="theme"
                     value={option.id}
                     checked={theme === option.id}
-                    onChange={() => setTheme(option.id)}
+                    onChange={() => {
+                      rememberChange();
+                      setTheme(option.id);
+                    }}
                   />
                   <span
                     className="theme-swatch"
@@ -310,7 +492,10 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
                 className="field-select"
                 name="font"
                 value={font}
-                onChange={(event) => setFont(event.target.value as FontId)}
+                onChange={(event) => {
+                  rememberChange();
+                  setFont(event.target.value as FontId);
+                }}
               >
                 {fonts.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -490,20 +675,55 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
             </div>
             <div className="repeatable-list">
               {content.projects.map((project, index) => (
-                <div className="repeatable-item" key={index}>
+                <div
+                  className="repeatable-item"
+                  key={index}
+                  draggable
+                  onDragStart={() => {
+                    draggedProject.current = index;
+                  }}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={() => {
+                    if (draggedProject.current !== null) {
+                      reorderContent("projects", draggedProject.current, index);
+                    }
+                    draggedProject.current = null;
+                  }}
+                >
                   <div className="repeatable-heading">
-                    <strong>Project {String(index + 1).padStart(2, "0")}</strong>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateContent(
-                          "projects",
-                          content.projects.filter((_, i) => i !== index),
-                        )
-                      }
-                    >
-                      Remove
-                    </button>
+                    <strong>
+                      <span className="drag-handle" aria-hidden="true">⋮⋮</span>
+                      Project {String(index + 1).padStart(2, "0")}
+                    </strong>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => reorderContent("projects", index, index - 1)}
+                        disabled={index === 0}
+                        aria-label="Move project up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => reorderContent("projects", index, index + 1)}
+                        disabled={index === content.projects.length - 1}
+                        aria-label="Move project down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateContent(
+                            "projects",
+                            content.projects.filter((_, i) => i !== index),
+                          )
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
                   <div className="editor-fields">
                     <label className="field-label">
@@ -579,20 +799,63 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
             </div>
             <div className="repeatable-list">
               {content.experience.map((experience, index) => (
-                <div className="repeatable-item" key={index}>
+                <div
+                  className="repeatable-item"
+                  key={index}
+                  draggable
+                  onDragStart={() => {
+                    draggedExperience.current = index;
+                  }}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={() => {
+                    if (draggedExperience.current !== null) {
+                      reorderContent(
+                        "experience",
+                        draggedExperience.current,
+                        index,
+                      );
+                    }
+                    draggedExperience.current = null;
+                  }}
+                >
                   <div className="repeatable-heading">
-                    <strong>Role {String(index + 1).padStart(2, "0")}</strong>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateContent(
-                          "experience",
-                          content.experience.filter((_, i) => i !== index),
-                        )
-                      }
-                    >
-                      Remove
-                    </button>
+                    <strong>
+                      <span className="drag-handle" aria-hidden="true">⋮⋮</span>
+                      Role {String(index + 1).padStart(2, "0")}
+                    </strong>
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          reorderContent("experience", index, index - 1)
+                        }
+                        disabled={index === 0}
+                        aria-label="Move experience up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          reorderContent("experience", index, index + 1)
+                        }
+                        disabled={index === content.experience.length - 1}
+                        aria-label="Move experience down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateContent(
+                            "experience",
+                            content.experience.filter((_, i) => i !== index),
+                          )
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
                   <div className="editor-fields">
                     <label className="field-label">

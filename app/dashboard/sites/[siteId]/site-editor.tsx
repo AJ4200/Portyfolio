@@ -164,6 +164,7 @@ export function SiteEditor({
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
   const [autosaveError, setAutosaveError] = useState("");
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [autosavePending, startAutosave] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
   const past = useRef<EditorSnapshot[]>([]);
@@ -672,6 +673,45 @@ export function SiteEditor({
           </button>
         </section>
       )}
+      <div className="mobile-editor-nav">
+        <label>
+          Jump to section
+          <select
+            defaultValue=""
+            onChange={(event) => {
+              document
+                .querySelectorAll<HTMLElement>(".editor-section")
+                [Number(event.target.value)]?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start",
+                });
+              event.target.value = "";
+            }}
+          >
+            <option value="" disabled>
+              Choose…
+            </option>
+            {[
+              "Site details",
+              "Look & feel",
+              "Introduction",
+              "Search & sharing",
+              "Profile files",
+              "Story & skills",
+              "Projects",
+              "Experience",
+              "Testimonials",
+              "Credentials",
+              "Navigation & contact",
+              "Links",
+            ].map((label, index) => (
+              <option key={label} value={index}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       <div className="editor-workspace">
         <form
@@ -1848,10 +1888,19 @@ export function SiteEditor({
           </button>
         </form>
 
-        <aside className="live-preview">
+        <aside
+          className={`live-preview ${mobilePreviewOpen ? "mobile-preview-open" : ""}`}
+        >
           <div className="live-preview-label">
             <span className="status-dot" />
             Live direction
+            <button
+              type="button"
+              onClick={() => setMobilePreviewOpen(false)}
+              aria-label="Close mobile preview"
+            >
+              Close
+            </button>
           </div>
           <div
             className={`preview-page ${fontClasses[font] ?? ""}`}
@@ -1916,6 +1965,23 @@ export function SiteEditor({
             </form>
           </div>
         </aside>
+      </div>
+      <div className="mobile-editor-bar">
+        <button
+          type="button"
+          className="button button-ghost button-small"
+          onClick={() => setMobilePreviewOpen(true)}
+        >
+          Preview
+        </button>
+        <button
+          type="submit"
+          form="site-editor"
+          className="button button-dark button-small"
+          disabled={pending}
+        >
+          {pending ? "Saving…" : "Save changes"}
+        </button>
       </div>
     </div>
   );

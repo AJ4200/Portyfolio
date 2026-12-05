@@ -2,6 +2,7 @@ import Link from "next/link";
 import { signOutAction } from "@/app/auth-actions";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
+import { ResendVerification } from "./resend-verification";
 import { requireUser } from "@/lib/auth";
 
 export const instant = false;
@@ -29,6 +30,7 @@ export default async function DashboardLayout({
           </form>
         </nav>
       </header>
+      {!user.emailVerified && <ResendVerification />}
       {children}
       <SiteFooter />
     </main>

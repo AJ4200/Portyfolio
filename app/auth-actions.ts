@@ -11,6 +11,7 @@ import { ensureDatabase, getDatabase } from "@/lib/db";
 import { RESERVED_USERNAMES, slugify } from "@/lib/site";
 import { createSite } from "@/lib/sites";
 import { isEmail, isUsername } from "@/lib/validation";
+import { sendVerificationEmail } from "@/lib/email";
 
 export type AuthState = {
   error?: string;
@@ -67,6 +68,11 @@ export async function signUpAction(
     "portfolio",
     `${name}'s portfolio`,
   );
+  await sendVerificationEmail({
+    id: String(users[0].id),
+    email,
+    name,
+  });
   redirect(`/dashboard/sites/${site.id}?onboarding=1`);
 }
 

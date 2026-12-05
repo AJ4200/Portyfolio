@@ -40,9 +40,19 @@ async function createSchema() {
       name TEXT NOT NULL,
       password_hash TEXT,
       avatar_url TEXT,
+      email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+      email_verified_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
+  `;
+  await sql`
+    ALTER TABLE portyfolio_users
+    ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE
+  `;
+  await sql`
+    ALTER TABLE portyfolio_users
+    ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ
   `;
   await sql`
     ALTER TABLE portyfolio_users
@@ -86,8 +96,22 @@ async function createSchema() {
     )
   `;
   await sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_email_tokens (
+      token_hash TEXT PRIMARY KEY,
+      user_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL CHECK (kind IN ('verify', 'reset')),
+      expires_at TIMESTAMPTZ NOT NULL,
+      consumed_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
     CREATE INDEX IF NOT EXISTS portyfolio_oauth_accounts_user_id_idx
     ON portyfolio_oauth_accounts(user_id)
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_email_tokens_user_id_idx
+    ON portyfolio_email_tokens(user_id)
   `;
   await sql`
     CREATE INDEX IF NOT EXISTS portyfolio_sessions_user_id_idx

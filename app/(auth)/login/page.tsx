@@ -20,10 +20,16 @@ const oauthMessages: Record<string, string> = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ oauthError?: string }>;
+  searchParams: Promise<{
+    oauthError?: string;
+    verification?: string;
+    reset?: string;
+  }>;
 }) {
   if (await getCurrentUser()) redirect("/dashboard");
   const { oauthError } = await searchParams;
+  const verification = (await searchParams).verification;
+  const reset = (await searchParams).reset;
 
   return (
     <>
@@ -38,6 +44,21 @@ export default async function LoginPage({
           {oauthError && (
             <p className="form-error oauth-message" role="alert">
               {oauthMessages[oauthError] ?? oauthMessages.failed}
+            </p>
+          )}
+          {verification === "success" && (
+            <p className="form-success oauth-message" role="status">
+              Email verified. You can sign in now.
+            </p>
+          )}
+          {verification === "invalid" && (
+            <p className="form-error oauth-message" role="alert">
+              That verification link is invalid or expired.
+            </p>
+          )}
+          {reset && (
+            <p className="form-success oauth-message" role="status">
+              Password updated. Sign in with your new password.
             </p>
           )}
           <LoginForm />

@@ -66,7 +66,8 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
       u.email,
       u.username,
       u.name,
-      u.avatar_url
+      u.avatar_url,
+      u.email_verified
     FROM portyfolio_sessions s
     JOIN portyfolio_users u ON u.id = s.user_id
     WHERE s.token_hash = ${hashToken(token)}
@@ -81,6 +82,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
         username: string;
         name: string;
         avatar_url: string | null;
+        email_verified: boolean;
       }
     | undefined;
 
@@ -91,6 +93,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
         username: user.username,
         name: user.name,
         avatarUrl: user.avatar_url,
+        emailVerified: user.email_verified,
       }
     : null;
 }

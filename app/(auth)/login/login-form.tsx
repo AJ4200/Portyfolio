@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { signInAction, type AuthState } from "@/app/auth-actions";
 import { GoogleSignIn } from "@/components/google-sign-in";
@@ -22,6 +23,9 @@ export function LoginForm() {
           required
         />
       </label>
+      <p className="password-help">
+        <Link href="/forgot-password">Forgot password?</Link>
+      </p>
       <label>
         <span>Password</span>
         <input

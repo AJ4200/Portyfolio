@@ -27,6 +27,41 @@
   font-weight: 650;
 }
 
+.verification-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #d5bc72;
+  padding: 12px max(24px, calc((100vw - 1320px) / 2));
+  background: #fff3c4;
+}
+
+.verification-banner > div {
+  display: grid;
+}
+
+.verification-banner strong {
+  font-size: 12px;
+}
+
+.verification-banner span,
+.verification-banner small {
+  color: #766439;
+  font-size: 10px;
+}
+
+.verification-banner button {
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  padding: 3px 0;
+  background: transparent;
+  color: #54431a;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
 .account-pill {
   display: grid;
   width: 31px;

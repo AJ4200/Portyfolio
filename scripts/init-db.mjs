@@ -43,9 +43,19 @@ const statements = [
       name TEXT NOT NULL,
       password_hash TEXT,
       avatar_url TEXT,
+      email_verified BOOLEAN NOT NULL DEFAULT FALSE,
+      email_verified_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
+  `,
+  () => sql`
+    ALTER TABLE portyfolio_users
+    ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT FALSE
+  `,
+  () => sql`
+    ALTER TABLE portyfolio_users
+    ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ
   `,
   () => sql`
     ALTER TABLE portyfolio_users
@@ -62,6 +72,16 @@ const statements = [
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       UNIQUE (provider, provider_account_id),
       UNIQUE (provider, user_id)
+    )
+  `,
+  () => sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_email_tokens (
+      token_hash TEXT PRIMARY KEY,
+      user_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL CHECK (kind IN ('verify', 'reset')),
+      expires_at TIMESTAMPTZ NOT NULL,
+      consumed_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `,
   () => sql`
@@ -87,6 +107,10 @@ const statements = [
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       UNIQUE (user_id, slug)
     )
+  `,
+  () => sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_email_tokens_user_id_idx
+    ON portyfolio_email_tokens(user_id)
   `,
   () => sql`
     CREATE INDEX IF NOT EXISTS portyfolio_oauth_accounts_user_id_idx

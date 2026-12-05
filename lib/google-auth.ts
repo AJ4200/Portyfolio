@@ -85,18 +85,24 @@ export async function upsertGoogleUser(profile: GoogleProfile) {
         username,
         name,
         password_hash,
-        avatar_url
+        avatar_url,
+        email_verified,
+        email_verified_at
       )
       VALUES (
         ${profile.email},
         ${googleUsername(profile)},
         ${profile.name},
         NULL,
-        ${profile.picture ?? null}
+        ${profile.picture ?? null},
+        TRUE,
+        NOW()
       )
       ON CONFLICT (email) DO UPDATE SET
         name = EXCLUDED.name,
         avatar_url = COALESCE(portyfolio_users.avatar_url, EXCLUDED.avatar_url),
+        email_verified = TRUE,
+        email_verified_at = COALESCE(portyfolio_users.email_verified_at, NOW()),
         updated_at = NOW()
       RETURNING id, email, username, name, avatar_url
     `;

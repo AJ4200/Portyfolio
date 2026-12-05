@@ -40,6 +40,7 @@ export type AuthUser = {
   username: string;
   name: string;
   avatarUrl: string | null;
+  emailVerified: boolean;
 };
 
 export type SiteRecord = {

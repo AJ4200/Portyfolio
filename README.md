@@ -14,6 +14,7 @@ https://your-domain.com/{username}/{site-slug}
 
 - Email/password and Google sign-up and sign-in, account linking by verified
   email, expiring database-backed sessions, and sign-out
+- Email verification and secure password-reset links
 - A dashboard for creating and managing multiple independent portfolio sites
 - Draft and published states
 - An editor for introductions, about text, skills, projects, experience,
@@ -40,6 +41,8 @@ BLOB_READ_WRITE_TOKEN=...
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
 APP_URL=https://your-domain.com
+RESEND_API_KEY=re_...
+EMAIL_FROM=Portyfolio <hello@your-domain.com>
 ```
 
 `DATABASE_URL_UNPOOLED` is preferred when available. `POSTGRES_URL` is also
@@ -50,6 +53,9 @@ Session tokens are stored as SHA-256 hashes.
 
 Google OAuth uses authorization-code flow with state verification and PKCE.
 Google-only accounts do not need or receive a password.
+
+Verification and password recovery use expiring one-time database tokens.
+Configure `RESEND_API_KEY` and a verified `EMAIL_FROM` sender for delivery.
 
 ## Google account setup
 

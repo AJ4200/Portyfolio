@@ -145,6 +145,18 @@
   text-align: center;
 }
 
+.password-help {
+  margin: -10px 0 0;
+  font-size: 11px;
+  text-align: right;
+}
+
+.password-help a {
+  color: #62645c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .auth-switch a {
   color: var(--foreground);
   font-weight: 700;

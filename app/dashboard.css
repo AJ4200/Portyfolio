@@ -1515,6 +1515,29 @@
   line-height: 1.5;
 }
 
+.danger-zone > a,
+.danger-zone > form > button {
+  display: inline-block;
+  border: 0;
+  margin: 6px 10px 6px 0;
+  padding: 0;
+  background: transparent;
+  color: #674c43;
+  cursor: pointer;
+  font-size: 10px;
+  text-decoration: underline;
+}
+
+.danger-zone select {
+  width: 100%;
+  margin-top: 10px;
+  border: 1px solid #dfc1b7;
+  border-radius: 6px;
+  padding: 7px;
+  background: #fff;
+  font-size: 10px;
+}
+
 .danger-button {
   border: 0;
   padding: 0;
@@ -1528,6 +1551,52 @@
 .editor-message,
 .editor-save {
   margin: 32px 70px 0;
+}
+
+.history-heading h1 {
+  margin: 18px 0 8px;
+  font-family: Georgia, serif;
+  font-size: 58px;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+}
+
+.history-heading p {
+  color: var(--muted);
+}
+
+.history-heading a {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.revision-list {
+  margin-top: 60px;
+  border-top: 1px solid #d3d1c8;
+}
+
+.revision-list article {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 20px;
+  align-items: center;
+  border-bottom: 1px solid #d3d1c8;
+  padding: 20px 0;
+}
+
+.revision-list article > span {
+  color: #9a9c93;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.revision-list article > div {
+  display: grid;
+  gap: 3px;
+}
+
+.revision-list small {
+  color: var(--muted);
 }
 
 .editor-save {

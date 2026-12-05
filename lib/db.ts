@@ -130,8 +130,21 @@ async function createSchema() {
     )
   `;
   await sql`
+    CREATE TABLE IF NOT EXISTS portyfolio_site_revisions (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      site_id UUID NOT NULL REFERENCES portyfolio_sites(id) ON DELETE CASCADE,
+      user_id UUID NOT NULL REFERENCES portyfolio_users(id) ON DELETE CASCADE,
+      snapshot JSONB NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
     CREATE INDEX IF NOT EXISTS portyfolio_contact_messages_owner_id_idx
     ON portyfolio_contact_messages(owner_id, created_at DESC)
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS portyfolio_site_revisions_site_id_idx
+    ON portyfolio_site_revisions(site_id, created_at DESC)
   `;
   await sql`
     CREATE INDEX IF NOT EXISTS portyfolio_analytics_events_site_day_idx

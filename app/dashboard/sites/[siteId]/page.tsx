@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { SiteEditor } from "./site-editor";
 import { requireUser } from "@/lib/auth";
-import { getOwnedSite } from "@/lib/sites";
+import { getOwnedSite, listSites } from "@/lib/sites";
 import { portfolioFontClasses } from "@/lib/portfolio-fonts";
 
 export const instant = false;
@@ -34,6 +34,7 @@ export default async function SiteEditorPage({
 
   const site = await getOwnedSite(user.id, siteId);
   if (!site) notFound();
+  const ownedSites = await listSites(user.id);
 
   const { onboarding } = await searchParams;
   return (
@@ -42,6 +43,7 @@ export default async function SiteEditorPage({
       username={user.username}
       onboarding={onboarding === "1"}
       fontClasses={portfolioFontClasses}
+      ownedSites={ownedSites}
     />
   );
 }

@@ -158,6 +158,33 @@ export async function saveSiteAction(
     return { error: "Choose a valid theme and font." };
   }
 
+  await ensureDatabase();
+  const sql = getDatabase();
+  await sql`
+    INSERT INTO portyfolio_site_revisions (site_id, user_id, snapshot)
+    SELECT
+      s.id,
+      s.user_id,
+      jsonb_build_object(
+        'title', s.title,
+        'slug', s.slug,
+        'description', s.description,
+        'isPublished', s.is_published,
+        'theme', s.theme,
+        'font', s.font,
+        'content', s.content
+      )
+    FROM portyfolio_sites s
+    WHERE s.id = ${siteId}::uuid
+      AND s.user_id = ${user.id}::uuid
+      AND NOT EXISTS (
+        SELECT 1
+        FROM portyfolio_site_revisions r
+        WHERE r.site_id = s.id
+          AND r.created_at > NOW() - INTERVAL '5 minutes'
+      )
+  `;
+
   let content: SiteContent;
   try {
     content = {
@@ -216,8 +243,6 @@ export async function saveSiteAction(
     }
   }
 
-  await ensureDatabase();
-  const sql = getDatabase();
   const existing = await sql`
     SELECT id
     FROM portyfolio_sites
@@ -246,6 +271,17 @@ export async function saveSiteAction(
   `;
 
   if (!rows.length) return { error: "That site no longer exists." };
+  await sql`
+    DELETE FROM portyfolio_site_revisions
+    WHERE site_id = ${siteId}::uuid
+      AND id NOT IN (
+        SELECT id
+        FROM portyfolio_site_revisions
+        WHERE site_id = ${siteId}::uuid
+        ORDER BY created_at DESC
+        LIMIT 20
+      )
+  `;
 
   revalidatePath(`/dashboard/sites/${siteId}`);
   revalidatePath(`/${user.username}/${slug}`);
@@ -258,4 +294,95 @@ export async function deleteSiteAction(formData: FormData) {
   await deleteSite(user.id, siteId);
   revalidatePath("/dashboard");
   redirect("/dashboard");
+}
+
+export async function restoreSiteRevisionAction(formData: FormData) {
+  const user = await requireUser();
+  const siteId = String(formData.get("siteId") ?? "");
+  const revisionId = String(formData.get("revisionId") ?? "");
+  await ensureDatabase();
+  const sql = getDatabase();
+  const rows = await sql`
+    UPDATE portyfolio_sites s
+    SET
+      title = r.snapshot->>'title',
+      slug = r.snapshot->>'slug',
+      description = r.snapshot->>'description',
+      is_published = (r.snapshot->>'isPublished')::boolean,
+      theme = r.snapshot->>'theme',
+      font = r.snapshot->>'font',
+      content = r.snapshot->'content',
+      updated_at = NOW()
+    FROM portyfolio_site_revisions r
+    WHERE s.id = ${siteId}::uuid
+      AND s.user_id = ${user.id}::uuid
+      AND r.id = ${revisionId}::uuid
+      AND r.site_id = s.id
+    RETURNING s.id
+  `;
+  if (!rows.length) return;
+  revalidatePath(`/dashboard/sites/${siteId}`);
+  redirect(`/dashboard/sites/${siteId}`);
+}
+
+export async function duplicateSiteAction(formData: FormData) {
+  const user = await requireUser();
+  const siteId = String(formData.get("siteId") ?? "");
+  await ensureDatabase();
+  const sql = getDatabase();
+  const source = await sql`
+    SELECT slug
+    FROM portyfolio_sites
+    WHERE id = ${siteId}::uuid AND user_id = ${user.id}::uuid
+    LIMIT 1
+  `;
+  const sourceSlug = String(source[0]?.slug ?? "site");
+  let copiedSlug = `${sourceSlug}-copy`.slice(0, 48);
+  let attempt = 2;
+  while (true) {
+    const used = await sql`
+      SELECT id FROM portyfolio_sites
+      WHERE user_id = ${user.id}::uuid AND slug = ${copiedSlug}
+      LIMIT 1
+    `;
+    if (!used.length) break;
+    copiedSlug = `${sourceSlug}-copy-${attempt++}`.slice(0, 48);
+  }
+  const rows = await sql`
+    INSERT INTO portyfolio_sites (
+      user_id, slug, title, description, is_published, theme, font, content
+    )
+    SELECT
+      user_id, ${copiedSlug}, title || ' (copy)', description, FALSE,
+      theme, font, content
+    FROM portyfolio_sites
+    WHERE id = ${siteId}::uuid AND user_id = ${user.id}::uuid
+    RETURNING id
+  `;
+  if (!rows[0]) return;
+  redirect(`/dashboard/sites/${rows[0].id}`);
+}
+
+export async function transferSiteContentAction(formData: FormData) {
+  const user = await requireUser();
+  const sourceId = String(formData.get("sourceSiteId") ?? "");
+  const targetId = String(formData.get("targetSiteId") ?? "");
+  if (sourceId === targetId) return;
+  await ensureDatabase();
+  const sql = getDatabase();
+  await sql`
+    UPDATE portyfolio_sites target
+    SET
+      content = source.content,
+      theme = source.theme,
+      font = source.font,
+      updated_at = NOW()
+    FROM portyfolio_sites source
+    WHERE target.id = ${targetId}::uuid
+      AND target.user_id = ${user.id}::uuid
+      AND source.id = ${sourceId}::uuid
+      AND source.user_id = ${user.id}::uuid
+  `;
+  revalidatePath(`/dashboard/sites/${targetId}`);
+  redirect(`/dashboard/sites/${targetId}`);
 }

@@ -12,7 +12,9 @@ import {
 } from "react";
 import {
   deleteSiteAction,
+  duplicateSiteAction,
   saveSiteAction,
+  transferSiteContentAction,
   type SiteFormState,
 } from "@/app/dashboard/site-actions";
 import { fonts, themes } from "@/lib/site";
@@ -30,6 +32,7 @@ type Props = {
   username: string;
   onboarding?: boolean;
   fontClasses: Record<string, string>;
+  ownedSites: SiteRecord[];
 };
 
 type EditorSnapshot = {
@@ -127,6 +130,7 @@ export function SiteEditor({
   username,
   onboarding = false,
   fontClasses,
+  ownedSites,
 }: Props) {
   const [state, action, pending] = useActionState(
     saveSiteAction,
@@ -1866,6 +1870,32 @@ export function SiteEditor({
               <strong>{content.projects[0]?.name || "Your next project"}</strong>
               <i />
             </div>
+          </div>
+          <div className="danger-zone">
+            <h3>Versions & copies</h3>
+            <Link href={`/dashboard/sites/${site.id}/history`}>
+              View version history
+            </Link>
+            <form action={duplicateSiteAction}>
+              <input type="hidden" name="siteId" value={site.id} />
+              <button type="submit">Duplicate site</button>
+            </form>
+            {ownedSites.length > 1 && (
+              <form action={transferSiteContentAction}>
+                <input type="hidden" name="sourceSiteId" value={site.id} />
+                <select name="targetSiteId" aria-label="Site to receive content" required>
+                  <option value="">Copy content into…</option>
+                  {ownedSites
+                    .filter((owned) => owned.id !== site.id)
+                    .map((owned) => (
+                      <option key={owned.id} value={owned.id}>
+                        {owned.title}
+                      </option>
+                    ))}
+                </select>
+                <button type="submit">Copy style & content</button>
+              </form>
+            )}
           </div>
           <div className="danger-zone">
             <h3>Delete this site</h3>

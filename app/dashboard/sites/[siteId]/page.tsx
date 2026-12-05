@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { SiteEditor } from "./site-editor";
 import { requireUser } from "@/lib/auth";
 import { getOwnedSite } from "@/lib/sites";
+import { portfolioFontClasses } from "@/lib/portfolio-fonts";
 
 export const instant = false;
 
@@ -40,6 +41,7 @@ export default async function SiteEditorPage({
       site={site}
       username={user.username}
       onboarding={onboarding === "1"}
+      fontClasses={portfolioFontClasses}
     />
   );
 }

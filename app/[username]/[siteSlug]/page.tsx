@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PortfolioSite } from "@/components/portfolio-site";
 import { getPublishedSite } from "@/lib/sites";
+import { portfolioFontClasses } from "@/lib/portfolio-fonts";
 
 export const instant = false;
 
@@ -43,6 +44,10 @@ export default async function PublicSitePage({ params }: PublicSitePageProps) {
   if (!result) notFound();
 
   return (
-    <PortfolioSite site={result.site} ownerName={result.ownerName} />
+    <PortfolioSite
+      site={result.site}
+      ownerName={result.ownerName}
+      fontClassName={portfolioFontClasses[result.site.font]}
+    />
   );
 }

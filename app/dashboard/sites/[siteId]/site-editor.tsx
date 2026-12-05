@@ -29,6 +29,7 @@ type Props = {
   site: SiteRecord;
   username: string;
   onboarding?: boolean;
+  fontClasses: Record<string, string>;
 };
 
 type EditorSnapshot = {
@@ -43,7 +44,32 @@ type EditorSnapshot = {
 
 const initialState: SiteFormState = {};
 
-export function SiteEditor({ site, username, onboarding = false }: Props) {
+function contrastRatio(foreground: string, background: string) {
+  const luminance = (hex: string) => {
+    const channels = hex
+      .replace("#", "")
+      .match(/.{2}/g)
+      ?.map((value) => {
+        const channel = Number.parseInt(value, 16) / 255;
+        return channel <= 0.03928
+          ? channel / 12.92
+          : ((channel + 0.055) / 1.055) ** 2.4;
+      }) ?? [1, 1, 1];
+    return (
+      channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+    );
+  };
+  const light = Math.max(luminance(foreground), luminance(background));
+  const dark = Math.min(luminance(foreground), luminance(background));
+  return (light + 0.05) / (dark + 0.05);
+}
+
+export function SiteEditor({
+  site,
+  username,
+  onboarding = false,
+  fontClasses,
+}: Props) {
   const [state, action, pending] = useActionState(
     saveSiteAction,
     initialState,
@@ -56,6 +82,14 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
   const [isPublished, setIsPublished] = useState(site.isPublished);
   const [content, setContent] = useState<SiteContent>(site.content);
   const [themeSearch, setThemeSearch] = useState("");
+  const [themeFilter, setThemeFilter] = useState<
+    "all" | "favorites" | "recent"
+  >("all");
+  const [fontSearch, setFontSearch] = useState("");
+  const [favoriteThemes, setFavoriteThemes] = useState<string[]>([]);
+  const [recentThemes, setRecentThemes] = useState<string[]>([]);
+  const [favoriteFonts, setFavoriteFonts] = useState<string[]>([]);
+  const [recentFonts, setRecentFonts] = useState<string[]>([]);
   const [uploading, setUploading] = useState<"profile" | "resume" | null>(
     null,
   );
@@ -72,8 +106,32 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
   const draggedExperience = useRef<number | null>(null);
   const selectedTheme =
     themes.find((option) => option.id === theme) ?? themes[0];
-  const visibleThemes = themes.filter((option) =>
-    option.name.toLowerCase().includes(themeSearch.toLowerCase()),
+  const visibleThemes = themes.filter((option) => {
+    if (!option.name.toLowerCase().includes(themeSearch.toLowerCase())) {
+      return false;
+    }
+    if (themeFilter === "favorites") return favoriteThemes.includes(option.id);
+    if (themeFilter === "recent") return recentThemes.includes(option.id);
+    return true;
+  });
+  const visibleFonts = [...fonts]
+    .filter(
+      (option) =>
+        option.id === font ||
+        option.name.toLowerCase().includes(fontSearch.toLowerCase()),
+    )
+    .sort((left, right) => {
+      const leftScore =
+        (favoriteFonts.includes(left.id) ? 100 : 0) +
+        (recentFonts.includes(left.id) ? 10 : 0);
+      const rightScore =
+        (favoriteFonts.includes(right.id) ? 100 : 0) +
+        (recentFonts.includes(right.id) ? 10 : 0);
+      return rightScore - leftScore;
+    });
+  const themeContrast = contrastRatio(
+    selectedTheme.colors.foreground,
+    selectedTheme.colors.background,
   );
 
   const snapshot = useMemo<EditorSnapshot>(
@@ -94,6 +152,23 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
   const saveStatus = autosavePending
     ? "Saving…"
     : autosaveError || state.error || (isDirty ? "Unsaved changes" : "All changes saved");
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      setFavoriteThemes(
+        JSON.parse(localStorage.getItem("portyfolio.favorite-themes") ?? "[]"),
+      );
+      setRecentThemes(
+        JSON.parse(localStorage.getItem("portyfolio.recent-themes") ?? "[]"),
+      );
+      setFavoriteFonts(
+        JSON.parse(localStorage.getItem("portyfolio.favorite-fonts") ?? "[]"),
+      );
+      setRecentFonts(
+        JSON.parse(localStorage.getItem("portyfolio.recent-fonts") ?? "[]"),
+      );
+    });
+  }, []);
 
   useEffect(() => {
     const protectEdits = (event: BeforeUnloadEvent) => {
@@ -139,6 +214,48 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
     future.current = [];
     setCanUndo(true);
     setCanRedo(false);
+  }
+
+  function savePreference(key: string, values: string[]) {
+    localStorage.setItem(key, JSON.stringify(values));
+  }
+
+  function chooseTheme(themeId: ThemeId) {
+    rememberChange();
+    setTheme(themeId);
+    const next = [themeId, ...recentThemes.filter((id) => id !== themeId)].slice(
+      0,
+      8,
+    );
+    setRecentThemes(next);
+    savePreference("portyfolio.recent-themes", next);
+  }
+
+  function chooseFont(fontId: FontId) {
+    rememberChange();
+    setFont(fontId);
+    const next = [fontId, ...recentFonts.filter((id) => id !== fontId)].slice(
+      0,
+      8,
+    );
+    setRecentFonts(next);
+    savePreference("portyfolio.recent-fonts", next);
+  }
+
+  function toggleThemeFavorite(themeId: string) {
+    const next = favoriteThemes.includes(themeId)
+      ? favoriteThemes.filter((id) => id !== themeId)
+      : [...favoriteThemes, themeId];
+    setFavoriteThemes(next);
+    savePreference("portyfolio.favorite-themes", next);
+  }
+
+  function toggleFontFavorite() {
+    const next = favoriteFonts.includes(font)
+      ? favoriteFonts.filter((id) => id !== font)
+      : [...favoriteFonts, font];
+    setFavoriteFonts(next);
+    savePreference("portyfolio.favorite-fonts", next);
   }
 
   function restoreSnapshot(next: EditorSnapshot) {
@@ -454,21 +571,46 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
                 placeholder={`Search all ${themes.length} themes`}
               />
             </label>
+            <div className="design-filter-row">
+              {(["all", "favorites", "recent"] as const).map((filter) => (
+                <button
+                  className={themeFilter === filter ? "active" : ""}
+                  type="button"
+                  key={filter}
+                  onClick={() => setThemeFilter(filter)}
+                >
+                  {filter}
+                </button>
+              ))}
+              <span>{visibleThemes.length} themes</span>
+            </div>
             <div className="theme-picker">
               {visibleThemes.map((option) => (
-                <label
+                <div
                   className={`theme-option ${theme === option.id ? "selected" : ""}`}
                   key={option.id}
                 >
+                  <button
+                    className={`favorite-design ${
+                      favoriteThemes.includes(option.id) ? "active" : ""
+                    }`}
+                    type="button"
+                    onClick={() => toggleThemeFavorite(option.id)}
+                    aria-label={`${
+                      favoriteThemes.includes(option.id) ? "Remove" : "Add"
+                    } ${option.name} ${
+                      favoriteThemes.includes(option.id) ? "from" : "to"
+                    } favourites`}
+                  >
+                    ★
+                  </button>
+                  <label className="theme-option-control">
                   <input
                     type="radio"
                     name="theme"
                     value={option.id}
                     checked={theme === option.id}
-                    onChange={() => {
-                      rememberChange();
-                      setTheme(option.id);
-                    }}
+                    onChange={() => chooseTheme(option.id)}
                   />
                   <span
                     className="theme-swatch"
@@ -483,27 +625,67 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
                   </span>
                   <strong>{option.name}</strong>
                   <small>{option.description}</small>
-                </label>
+                  </label>
+                </div>
               ))}
             </div>
-            <label className="field-label font-field">
-              <span>Typography</span>
-              <select
-                className="field-select"
-                name="font"
-                value={font}
-                onChange={(event) => {
-                  rememberChange();
-                  setFont(event.target.value as FontId);
-                }}
-              >
-                {fonts.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name} — {option.description}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <p
+              className={`contrast-result ${
+                themeContrast < 4.5 ? "warning" : "pass"
+              }`}
+            >
+              {themeContrast < 4.5
+                ? `Low contrast warning: ${themeContrast.toFixed(1)}:1`
+                : `Text contrast passes: ${themeContrast.toFixed(1)}:1`}
+            </p>
+            <div className="font-field-grid">
+              <label className="field-label">
+                <span>Find a font</span>
+                <input
+                  className="field-input"
+                  type="search"
+                  value={fontSearch}
+                  onChange={(event) => setFontSearch(event.target.value)}
+                  placeholder={`Search ${fonts.length} fonts`}
+                />
+              </label>
+              <label className="field-label">
+                <span>Typography</span>
+                <div className="font-select-row">
+                  <select
+                    className="field-select"
+                    name="font"
+                    value={font}
+                    onChange={(event) => {
+                      chooseFont(event.target.value as FontId);
+                    }}
+                  >
+                    {visibleFonts.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {favoriteFonts.includes(option.id) ? "★ " : ""}
+                        {recentFonts.includes(option.id) ? "Recent · " : ""}
+                        {option.name} — {option.description}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    className="favorite-font"
+                    type="button"
+                    onClick={toggleFontFavorite}
+                    aria-label={
+                      favoriteFonts.includes(font)
+                        ? "Remove font from favourites"
+                        : "Add font to favourites"
+                    }
+                  >
+                    {favoriteFonts.includes(font) ? "★" : "☆"}
+                  </button>
+                </div>
+              </label>
+            </div>
+            <p className={`font-sample ${fontClasses[font] ?? ""}`}>
+              {fonts.find((option) => option.id === font)?.sample}
+            </p>
           </section>
 
           <section className="editor-section">
@@ -982,7 +1164,7 @@ export function SiteEditor({ site, username, onboarding = false }: Props) {
             Live direction
           </div>
           <div
-            className="preview-page"
+            className={`preview-page ${fontClasses[font] ?? ""}`}
             style={{
               fontFamily: fonts.find((option) => option.id === font)?.stack,
               backgroundColor: selectedTheme.colors.background,

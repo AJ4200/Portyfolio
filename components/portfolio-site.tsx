@@ -11,9 +11,11 @@ function displayLink(url: string) {
 export function PortfolioSite({
   site,
   ownerName,
+  fontClassName,
 }: {
   site: SiteRecord;
   ownerName: string;
+  fontClassName?: string;
 }) {
   const theme =
     themes.find((option) => option.id === site.theme) ?? themes[0];
@@ -40,7 +42,7 @@ export function PortfolioSite({
   } as CSSProperties;
 
   return (
-    <main className="portfolio-site" style={variables}>
+    <main className={`portfolio-site ${fontClassName ?? ""}`} style={variables}>
       <nav className="portfolio-nav portfolio-container">
         <Link href="#top" className="portfolio-wordmark">
           {ownerName}

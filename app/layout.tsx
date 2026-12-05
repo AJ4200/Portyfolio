@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { portfolioFontVariables } from "@/lib/portfolio-fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body className={portfolioFontVariables}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

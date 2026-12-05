@@ -573,6 +573,7 @@
 }
 
 .theme-option {
+  position: relative;
   display: grid;
   gap: 3px;
   border: 1px solid #d1cfc6;
@@ -587,9 +588,39 @@
   box-shadow: 0 0 0 2px #242620;
 }
 
+.theme-option-control {
+  display: grid;
+  gap: 3px;
+  cursor: pointer;
+}
+
 .theme-option input {
   position: absolute;
   opacity: 0;
+}
+
+.favorite-design {
+  position: absolute;
+  z-index: 2;
+  top: 17px;
+  left: 17px;
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: rgb(20 21 18 / 58%);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+.favorite-design.active {
+  background: #f4c94a;
+  color: #2d2406;
+  opacity: 1;
 }
 
 .theme-swatch {
@@ -624,8 +655,84 @@
   line-height: 1.35;
 }
 
-.font-field {
-  margin-top: 24px;
+.design-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 18px;
+}
+
+.design-filter-row button {
+  border: 1px solid #cbc9c0;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.design-filter-row button.active {
+  border-color: #242620;
+  background: #242620;
+  color: #fff;
+}
+
+.design-filter-row > span {
+  margin-left: auto;
+  color: #8a8c83;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.contrast-result {
+  margin: 14px 0 24px;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+}
+
+.contrast-result.pass {
+  color: #55723b;
+}
+
+.contrast-result.warning {
+  color: #a3432f;
+}
+
+.font-field-grid {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 14px;
+  align-items: end;
+}
+
+.font-select-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.font-select-row .field-select {
+  border-radius: 9px 0 0 9px;
+}
+
+.favorite-font {
+  min-width: 48px;
+  border: 1px solid #cecec5;
+  border-left: 0;
+  border-radius: 0 9px 9px 0;
+  background: #fff;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.font-sample {
+  margin: 18px 0 0;
+  border: 1px solid #d2d0c7;
+  border-radius: 10px;
+  padding: 26px;
+  background: #fffefa;
+  font-size: 24px;
+  letter-spacing: -0.025em;
 }
 
 .upload-grid {
@@ -1020,6 +1127,10 @@
 
   .theme-picker {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .font-field-grid {
+    grid-template-columns: 1fr;
   }
 
   .live-preview {

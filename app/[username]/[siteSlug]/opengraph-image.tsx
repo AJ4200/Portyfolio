@@ -9,7 +9,6 @@ export const size = {
 };
 export const contentType = "image/png";
 export const alt = "Portfolio share image";
-export const instant = false;
 
 export default async function PortfolioOpenGraphImage({
   params,

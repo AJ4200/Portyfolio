@@ -1,8 +1,6 @@
 import type { MetadataRoute } from "next";
 import { listPublishedPortfolioUrls } from "@/lib/sites";
 
-export const instant = false;
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const appUrl = process.env.APP_URL ?? "http://localhost:3000";
   const portfolios = await listPublishedPortfolioUrls();

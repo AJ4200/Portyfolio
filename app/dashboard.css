@@ -1094,6 +1094,8 @@
 }
 
 .animation-option {
+  contain: paint;
+  overflow: hidden;
   display: grid;
   gap: 3px;
   border: 1px solid #d1cfc6;
@@ -1128,8 +1130,16 @@
   height: 78px;
   margin-bottom: 4px;
   overflow: hidden;
+  contain: paint;
+  isolation: isolate;
   border-radius: 6px;
   background: #171913;
+}
+
+.animation-sample i,
+.animation-sample b {
+  max-width: 100%;
+  max-height: 100%;
 }
 
 .animation-sample i,
@@ -1219,7 +1229,8 @@
 .animation-ribbons {
   background: linear-gradient(165deg, #171913 20%, #8b5cf6 42%, #22d3ee 62%, #171913 80%);
   background-size: 180% 180%;
-  animation: motion-sample-orbit 5s ease-in-out infinite;
+  background-position: center;
+  animation: motion-sample-shift 5s ease-in-out infinite;
 }
 
 .animation-hexagons {
@@ -1245,7 +1256,7 @@
     radial-gradient(circle at 25% 75%, transparent 0 13px, #8b5cf6 14px 15px, transparent 16px),
     radial-gradient(circle at 70% 35%, transparent 0 18px, #22d3ee 19px 20px, transparent 21px),
     #171913;
-  animation: motion-sample-float 4s ease-in-out infinite;
+  animation: motion-sample-breathe 4s ease-in-out infinite;
 }
 
 .animation-spotlight {
@@ -1253,14 +1264,15 @@
     radial-gradient(circle at 30% 40%, #8b5cf6, transparent 40%),
     radial-gradient(circle at 75% 65%, #22d3ee, transparent 35%),
     #171913;
-  animation: motion-sample-orbit 5s ease-in-out infinite;
+  background-position: center;
+  animation: motion-sample-breathe 5s ease-in-out infinite;
 }
 
 .animation-pulse {
   background:
     repeating-radial-gradient(circle at center, transparent 0 12px, #8b5cf6 13px 14px, transparent 16px 24px),
     #171913;
-  animation: motion-sample-float 4s ease-in-out infinite;
+  animation: motion-sample-breathe 4s ease-in-out infinite;
 }
 
 .animation-scanlines {
@@ -1306,7 +1318,8 @@
   background:
     repeating-radial-gradient(circle at 30% 40%, transparent 0 10px, #8b5cf6 11px 12px, transparent 13px 20px),
     #171913;
-  animation: motion-sample-orbit 5s linear infinite;
+  background-position: center;
+  animation: motion-sample-shift 5s linear infinite;
 }
 
 .animation-marquee {
@@ -1331,7 +1344,8 @@
     conic-gradient(from 20deg, #8b5cf6, transparent, #22d3ee, transparent, #8b5cf6),
     #171913;
   filter: saturate(1.4);
-  animation: motion-sample-orbit 5s linear infinite;
+  background-position: center;
+  animation: motion-sample-spin 5s linear infinite;
 }
 
 .animation-liquid {
@@ -1339,7 +1353,8 @@
     radial-gradient(ellipse at 30% 20%, #8b5cf6, transparent 50%),
     radial-gradient(ellipse at 80% 80%, #22d3ee, transparent 48%),
     #171913;
-  animation: motion-sample-orbit 5s ease-in-out infinite;
+  background-position: center;
+  animation: motion-sample-breathe 5s ease-in-out infinite;
 }
 
 .animation-squares {
@@ -1355,7 +1370,7 @@
   background:
     repeating-radial-gradient(circle, transparent 0 10px, #8b5cf6 11px 12px, transparent 13px 20px),
     #171913;
-  animation: motion-sample-float 4s ease-in-out infinite;
+  animation: motion-sample-breathe 4s ease-in-out infinite;
 }
 
 .animation-none::after {
@@ -1512,6 +1527,27 @@
 @keyframes motion-sample-orbit {
   50% {
     transform: translate(40px, 10px) rotate(80deg);
+  }
+
+  @keyframes motion-sample-shift {
+    50% {
+      background-position: 22px 12px;
+      transform: scale(1.03);
+    }
+  }
+
+  @keyframes motion-sample-breathe {
+    50% {
+      background-size: 110% 110%;
+      filter: brightness(1.16);
+    }
+  }
+
+  @keyframes motion-sample-spin {
+    50% {
+      filter: hue-rotate(28deg) saturate(1.4);
+      transform: rotate(3deg) scale(1.04);
+    }
   }
 }
 

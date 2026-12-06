@@ -1162,6 +1162,20 @@
   gap: 12px;
 }
 
+.project-media-upload {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: end;
+  border-top: 1px solid #dddcd4;
+  padding-top: 16px;
+}
+
+.project-media-upload progress {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
 .project-image-preview {
   width: 72px;
   height: 56px;
@@ -1848,6 +1862,10 @@
   }
 
   .font-field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-media-upload {
     grid-template-columns: 1fr;
   }
 

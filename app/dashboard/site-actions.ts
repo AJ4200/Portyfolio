@@ -68,11 +68,22 @@ function parseProjects(raw: string): Project[] {
       .filter((value): value is Record<string, unknown> => !!value)
       .slice(0, 12)
       .map((value) => ({
+        category: [
+          "web",
+          "music",
+          "image",
+          "video",
+          "writing",
+          "other",
+        ].includes(String(value.category))
+          ? (String(value.category) as Project["category"])
+          : "other",
         name: String(value.name ?? "").slice(0, 100),
         description: String(value.description ?? "").slice(0, 500),
         url: value.url ? cleanUrl(String(value.url)) : "",
         tags: String(value.tags ?? "").slice(0, 200),
         imageUrl: String(value.imageUrl ?? "").slice(0, 1000),
+        mediaUrl: value.mediaUrl ? cleanUrl(String(value.mediaUrl)) : "",
       }));
   } catch {
     return [];

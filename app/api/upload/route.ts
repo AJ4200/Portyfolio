@@ -66,14 +66,29 @@ export async function POST(request: Request) {
     ["profile", "project"].includes(kind) &&
     ["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type);
   const isResume = kind === "resume" && file.type === "application/pdf";
-  if (!isImage && !isResume) {
+  const isAudio =
+    kind === "project-audio" &&
+    ["audio/mpeg", "audio/wav", "audio/ogg", "audio/mp4"].includes(file.type);
+  const isVideo =
+    kind === "project-video" &&
+    ["video/mp4", "video/webm", "video/quicktime"].includes(file.type);
+  if (!isImage && !isResume && !isAudio && !isVideo) {
     return NextResponse.json(
-      { error: "Profile images must be JPG, PNG, WebP, or AVIF; résumés must be PDF." },
+      {
+        error:
+          "Use JPG/PNG/WebP/AVIF for images, MP3/WAV/OGG/M4A for audio, MP4/WebM/MOV for video, or PDF for résumés.",
+      },
       { status: 400 },
     );
   }
 
-  const limit = isImage ? MAX_IMAGE_SIZE : MAX_RESUME_SIZE;
+  const limit = isAudio
+    ? 30 * 1024 * 1024
+    : isVideo
+      ? 50 * 1024 * 1024
+      : isImage
+        ? MAX_IMAGE_SIZE
+        : MAX_RESUME_SIZE;
   if (file.size > limit) {
     return NextResponse.json(
       { error: `That file is too large. The limit is ${limit / 1024 / 1024} MB.` },
@@ -145,6 +160,9 @@ export async function DELETE(request: Request) {
         OR content->>'resumeUrl' = ${body.url}
         OR content->'projects' @> ${JSON.stringify([
           { imageUrl: body.url },
+        ])}::jsonb
+        OR content->'projects' @> ${JSON.stringify([
+          { mediaUrl: body.url },
         ])}::jsonb
       )
   `;

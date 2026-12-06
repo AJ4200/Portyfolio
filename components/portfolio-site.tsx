@@ -12,6 +12,26 @@ function displayLink(url: string) {
   return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
 
+function videoEmbedUrl(url: string) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes("youtu.be")) {
+      return `https://www.youtube.com/embed/${parsed.pathname.slice(1)}`;
+    }
+    if (parsed.hostname.includes("youtube.com")) {
+      const id = parsed.searchParams.get("v");
+      return id ? `https://www.youtube.com/embed/${id}` : "";
+    }
+    if (parsed.hostname.includes("vimeo.com")) {
+      const id = parsed.pathname.split("/").filter(Boolean).at(-1);
+      return id ? `https://player.vimeo.com/video/${id}` : "";
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
 export function PortfolioSite({
   site,
   ownerName,
@@ -180,19 +200,49 @@ export function PortfolioSite({
               <article key={`${project.name}-${index}`}>
                 <div className="portfolio-project-topline">
                   <span>{String(index + 1).padStart(2, "0")}</span>
+                  <span>{project.category || "other"}</span>
                   <span>{project.tags}</span>
                 </div>
-                <div className="portfolio-project-shape" aria-hidden="true">
-                  {project.imageUrl ? (
+                <div className="portfolio-project-shape">
+                  {project.category === "music" && project.mediaUrl ? (
+                    <div className="project-audio-preview">
+                      <span>♪</span>
+                      <audio
+                        controls
+                        preload="metadata"
+                        src={project.mediaUrl}
+                        aria-label={`Play ${project.name}`}
+                      />
+                    </div>
+                  ) : project.category === "video" && project.mediaUrl ? (
+                    videoEmbedUrl(project.mediaUrl) ? (
+                      <iframe
+                        src={videoEmbedUrl(project.mediaUrl)}
+                        title={project.name || "Project video"}
+                        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    ) : (
+                      <video
+                        controls
+                        preload="metadata"
+                        poster={project.imageUrl || undefined}
+                        src={project.mediaUrl}
+                      />
+                    )
+                  ) : project.imageUrl || (project.category === "image" && project.mediaUrl) ? (
                     <Image
-                      src={project.imageUrl}
+                      src={
+                        project.imageUrl ||
+                        (project.category === "image" ? project.mediaUrl : "")
+                      }
                       alt=""
                       fill
                       sizes="(max-width: 800px) 90vw, 520px"
                       unoptimized
                     />
                   ) : (
-                    <span>{project.name.slice(0, 1)}</span>
+                    <span>{project.name.slice(0, 1) || "P"}</span>
                   )}
                 </div>
                 <div className="portfolio-project-copy">

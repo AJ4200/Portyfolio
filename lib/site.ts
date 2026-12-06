@@ -119,7 +119,14 @@ export function mergeSiteContent(
   return {
     ...fallback,
     ...content,
-    projects: Array.isArray(content?.projects) ? content.projects : [],
+    projects: Array.isArray(content?.projects)
+      ? content.projects.map((project) => ({
+          ...project,
+          category: project.category ?? "web",
+          mediaUrl: project.mediaUrl ?? "",
+          imageUrl: project.imageUrl ?? "",
+        }))
+      : [],
     experience: Array.isArray(content?.experience)
       ? content.experience
       : [],

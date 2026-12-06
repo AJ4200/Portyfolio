@@ -3,12 +3,22 @@ export type ThemeId = string;
 export type FontId = string;
 
 export type Project = {
+  category: ProjectCategory;
   name: string;
   description: string;
   url: string;
   tags: string;
   imageUrl: string;
+  mediaUrl: string;
 };
+
+export type ProjectCategory =
+  | "web"
+  | "music"
+  | "image"
+  | "video"
+  | "writing"
+  | "other";
 
 export type Experience = {
   role: string;

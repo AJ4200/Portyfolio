@@ -154,7 +154,12 @@ export function SiteEditor({
   const [favoriteFonts, setFavoriteFonts] = useState<string[]>([]);
   const [recentFonts, setRecentFonts] = useState<string[]>([]);
   const [uploading, setUploading] = useState<
-    "profile" | "resume" | "project" | null
+    | "profile"
+    | "resume"
+    | "project"
+    | "project-audio"
+    | "project-video"
+    | null
   >(
     null,
   );
@@ -182,7 +187,7 @@ export function SiteEditor({
     if (themeFilter === "recent") return recentThemes.includes(option.id);
     return true;
   });
-  const themesPerPage = 16;
+  const themesPerPage = 12;
   const themePageCount = Math.max(
     1,
     Math.ceil(visibleThemes.length / themesPerPage),
@@ -476,7 +481,12 @@ export function SiteEditor({
 
   async function upload(
     event: ChangeEvent<HTMLInputElement>,
-    kind: "profile" | "resume" | "project",
+    kind:
+      | "profile"
+      | "resume"
+      | "project"
+      | "project-audio"
+      | "project-video",
     projectIndex?: number,
   ) {
     const file = event.target.files?.[0];
@@ -498,7 +508,9 @@ export function SiteEditor({
           ? content.profileImageUrl
           : kind === "resume"
             ? content.resumeUrl
-            : content.projects[projectIndex ?? 0]?.imageUrl ?? "";
+            : kind === "project"
+              ? content.projects[projectIndex ?? 0]?.imageUrl ?? ""
+              : content.projects[projectIndex ?? 0]?.mediaUrl ?? "";
       const result = await uploadWithProgress(formData, setUploadProgress);
       if (!result.url) {
         throw new Error(result.error ?? "The upload did not complete.");
@@ -521,8 +533,12 @@ export function SiteEditor({
           updatedUsage = cleanup;
         }
       }
-      if (kind === "project" && projectIndex !== undefined) {
-        updateProject(projectIndex, "imageUrl", result.url);
+      if (kind.startsWith("project") && projectIndex !== undefined) {
+        updateProject(
+          projectIndex,
+          kind === "project" ? "imageUrl" : "mediaUrl",
+          result.url,
+        );
       } else {
         updateContent(
           kind === "profile" ? "profileImageUrl" : "resumeUrl",
@@ -569,8 +585,11 @@ export function SiteEditor({
     }
   }
 
-  async function removeProjectImage(index: number) {
-    const url = content.projects[index]?.imageUrl;
+  async function removeProjectAsset(
+    index: number,
+    field: "imageUrl" | "mediaUrl",
+  ) {
+    const url = content.projects[index]?.[field];
     if (!url) return;
     const response = await fetch("/api/upload", {
       method: "DELETE",
@@ -582,7 +601,7 @@ export function SiteEditor({
       setUploadError(result.error ?? "The project image could not be removed.");
       return;
     }
-    updateProject(index, "imageUrl", "");
+    updateProject(index, field, "");
   }
 
   async function copyPublicLink() {
@@ -1391,6 +1410,27 @@ export function SiteEditor({
                   </div>
                   <div className="editor-fields">
                     <label className="field-label">
+                      <span>Project type</span>
+                      <select
+                        className="field-select"
+                        value={project.category}
+                        onChange={(event) =>
+                          updateProject(
+                            index,
+                            "category",
+                            event.target.value as Project["category"],
+                          )
+                        }
+                      >
+                        <option value="web">Website / app</option>
+                        <option value="music">Music / audio</option>
+                        <option value="image">Image / photography</option>
+                        <option value="video">Video / film</option>
+                        <option value="writing">Writing / article</option>
+                        <option value="other">Other project</option>
+                      </select>
+                    </label>
+                    <label className="field-label">
                       <span>Name</span>
                       <input
                         className="field-input"
@@ -1401,7 +1441,7 @@ export function SiteEditor({
                       />
                     </label>
                     <label className="field-label">
-                      <span>Project URL</span>
+                      <span>Project / detail URL</span>
                       <input
                         className="field-input"
                         value={project.url}
@@ -1457,12 +1497,80 @@ export function SiteEditor({
                         <button
                           className="remove-upload"
                           type="button"
-                          onClick={() => removeProjectImage(index)}
+                          onClick={() => removeProjectAsset(index, "imageUrl")}
                         >
                           Remove cover
                         </button>
                       )}
                     </div>
+                    {(project.category === "music" ||
+                      project.category === "video" ||
+                      project.category === "other") && (
+                      <div className="project-media-upload field-wide">
+                        <label className="field-label">
+                          <span>
+                            {project.category === "music"
+                              ? "Audio URL"
+                              : project.category === "video"
+                                ? "Video URL"
+                                : "File / media URL"}
+                          </span>
+                          <input
+                            className="field-input"
+                            value={project.mediaUrl}
+                            onChange={(event) =>
+                              updateProject(
+                                index,
+                                "mediaUrl",
+                                event.target.value,
+                              )
+                            }
+                            placeholder="your-media.com/file"
+                          />
+                        </label>
+                        <label className="upload-trigger">
+                          <input
+                            type="file"
+                            accept={
+                              project.category === "music"
+                                ? "audio/mpeg,audio/wav,audio/ogg,audio/mp4"
+                                : project.category === "video"
+                                  ? "video/mp4,video/webm,video/quicktime"
+                                  : undefined
+                            }
+                            onChange={(event) =>
+                              upload(
+                                event,
+                                project.category === "music"
+                                  ? "project-audio"
+                                  : "project-video",
+                                index,
+                              )
+                            }
+                            disabled={
+                              uploading !== null || project.category === "other"
+                            }
+                          />
+                          {project.mediaUrl ? "Replace file" : "Upload file"}
+                        </label>
+                        {uploading?.startsWith("project") && (
+                          <progress max={100} value={uploadProgress}>
+                            {uploadProgress}%
+                          </progress>
+                        )}
+                        {project.mediaUrl && (
+                          <button
+                            className="remove-upload"
+                            type="button"
+                            onClick={() =>
+                              removeProjectAsset(index, "mediaUrl")
+                            }
+                          >
+                            Remove media
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -1474,11 +1582,13 @@ export function SiteEditor({
                     updateContent("projects", [
                       ...content.projects,
                       {
+                        category: "web",
                         name: "",
                         description: "",
                         url: "",
                         tags: "",
                         imageUrl: "",
+                        mediaUrl: "",
                       },
                     ])
                   }

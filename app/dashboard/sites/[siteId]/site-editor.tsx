@@ -1085,6 +1085,24 @@ export function SiteEditor({
                     ["waves", "Waves", "Layered rolling bands"],
                     ["stars", "Stars", "Slow drifting particles"],
                     ["noise", "Grain", "Subtle textured motion"],
+                    ["ribbons", "Ribbons", "Soft layered ribbons"],
+                    ["hexagons", "Hexagons", "Drifting honeycomb"],
+                    ["confetti", "Confetti", "Playful floating shapes"],
+                    ["bubbles", "Bubbles", "Rising translucent circles"],
+                    ["spotlight", "Spotlight", "Moving pools of light"],
+                    ["pulse", "Pulse", "Rhythmic glowing rings"],
+                    ["scanlines", "Scanlines", "Retro screen texture"],
+                    ["rain", "Rain", "Diagonal falling lines"],
+                    ["snow", "Snow", "Soft falling flakes"],
+                    ["fireflies", "Fireflies", "Twinkling warm particles"],
+                    ["topography", "Topo", "Contour-map movement"],
+                    ["marquee", "Marquee", "Bold moving light bars"],
+                    ["constellation", "Constellation", "Connected star fields"],
+                    ["prism", "Prism", "Color-shifting facets"],
+                    ["liquid", "Liquid", "Morphing fluid surface"],
+                    ["squares", "Squares", "Rotating geometric tiles"],
+                    ["rings", "Rings", "Expanding orbit circles"],
+                    ["streaks", "Streaks", "Fast atmospheric lines"],
                   ] as const
                 ).map(([id, name, description]) => (
                   <label
@@ -1126,23 +1144,43 @@ export function SiteEditor({
                     />
                   </>
                 )}
-                <label className="field-label">
-                  <span>Color source</span>
-                  <select
-                    className="field-select"
-                    name="animationColorMode"
-                    value={content.animationColorMode}
-                    onChange={(event) =>
-                      updateContent(
-                        "animationColorMode",
-                        event.target.value as "theme" | "custom",
-                      )
-                    }
-                  >
-                    <option value="theme">Use selected theme colors</option>
-                    <option value="custom">Use my custom colors</option>
-                  </select>
-                </label>
+                <div className="control-group">
+                  <span className="control-group-label">Color source</span>
+                  <div className="segmented-control">
+                    <label
+                      className={
+                        content.animationColorMode === "theme" ? "active" : ""
+                      }
+                    >
+                      <input
+                        name="animationColorMode"
+                        type="radio"
+                        value="theme"
+                        checked={content.animationColorMode === "theme"}
+                        onChange={() =>
+                          updateContent("animationColorMode", "theme")
+                        }
+                      />
+                      Theme
+                    </label>
+                    <label
+                      className={
+                        content.animationColorMode === "custom" ? "active" : ""
+                      }
+                    >
+                      <input
+                        name="animationColorMode"
+                        type="radio"
+                        value="custom"
+                        checked={content.animationColorMode === "custom"}
+                        onChange={() =>
+                          updateContent("animationColorMode", "custom")
+                        }
+                      />
+                      Custom
+                    </label>
+                  </div>
+                </div>
                 {content.animationColorMode === "custom" && (
                   <>
                     <label className="field-label animation-color">
@@ -1175,30 +1213,37 @@ export function SiteEditor({
                     </label>
                   </>
                 )}
-                <label className="field-label">
-                  <span>Speed</span>
-                  <select
-                    className="field-select"
-                    name="animationSpeed"
-                    value={content.animationSpeed}
-                    onChange={(event) =>
-                      updateContent(
-                        "animationSpeed",
-                        event.target.value as SiteContent["animationSpeed"],
-                      )
-                    }
-                  >
-                    <option value="slow">Slow / calm</option>
-                    <option value="medium">Medium / balanced</option>
-                    <option value="fast">Fast / energetic</option>
-                  </select>
-                </label>
+                <div className="control-group">
+                  <span className="control-group-label">Motion speed</span>
+                  <div className="segmented-control speed-control">
+                    {(["slow", "medium", "fast"] as const).map((speed) => (
+                      <label
+                        className={
+                          content.animationSpeed === speed ? "active" : ""
+                        }
+                        key={speed}
+                      >
+                        <input
+                          name="animationSpeed"
+                          type="radio"
+                          value={speed}
+                          checked={content.animationSpeed === speed}
+                          onChange={() =>
+                            updateContent("animationSpeed", speed)
+                          }
+                        />
+                        {speed}
+                      </label>
+                    ))}
+                  </div>
+                </div>
                 <label className="field-label animation-intensity">
                   <span>
                     Intensity <b>{content.animationIntensity}%</b>
                   </span>
                   <input
                     name="animationIntensity"
+                    className="app-range-slider"
                     type="range"
                     min={10}
                     max={100}
@@ -1210,6 +1255,7 @@ export function SiteEditor({
                       )
                     }
                   />
+                  <output>{content.animationIntensity}%</output>
                 </label>
               </div>
             </div>

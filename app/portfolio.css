@@ -30,6 +30,12 @@
   display: block;
 }
 
+.preview-page .portfolio-background-motion {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+
 .motion-none {
   display: none;
 }
@@ -154,6 +160,229 @@
   opacity: 0.35;
 }
 
+.motion-ribbons i {
+  top: -20%;
+  left: -40%;
+  width: 180%;
+  height: 26%;
+  border-radius: 50%;
+  background: var(--motion-primary);
+  filter: blur(18px);
+  transform: rotate(-12deg);
+  animation: motion-ribbon var(--motion-duration, 17s) ease-in-out infinite;
+}
+
+.motion-ribbons i:nth-child(2) {
+  top: 38%;
+  background: var(--motion-secondary);
+  transform: rotate(9deg);
+  animation-delay: -6s;
+  animation-direction: reverse;
+}
+
+.motion-ribbons i:nth-child(3) {
+  top: 82%;
+  opacity: 0.65;
+  animation-delay: -11s;
+}
+
+.motion-hexagons {
+  background-color: transparent;
+  background-image:
+    linear-gradient(30deg, var(--motion-primary) 12%, transparent 12.5%, transparent 87%, var(--motion-primary) 87.5%, var(--motion-primary)),
+    linear-gradient(150deg, var(--motion-primary) 12%, transparent 12.5%, transparent 87%, var(--motion-primary) 87.5%, var(--motion-primary));
+  background-size: 78px 136px;
+  opacity: calc(var(--motion-opacity, 0.6) * 0.26);
+  animation: motion-hex var(--motion-duration, 17s) linear infinite;
+}
+
+.motion-confetti {
+  background-image:
+    linear-gradient(45deg, var(--motion-primary) 20%, transparent 20%),
+    linear-gradient(-45deg, var(--motion-secondary) 20%, transparent 20%),
+    radial-gradient(circle, var(--motion-primary) 0 3px, transparent 4px);
+  background-size: 140px 140px, 180px 180px, 95px 95px;
+  animation: motion-stars var(--motion-duration, 17s) linear infinite;
+}
+
+.motion-bubbles i {
+  bottom: -18vw;
+  left: 12%;
+  width: 8vw;
+  height: 8vw;
+  border: 1px solid var(--motion-primary);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--motion-primary) 12%, transparent);
+  animation: motion-rise calc(var(--motion-duration, 17s) * 1.2) linear infinite;
+}
+
+.motion-bubbles i:nth-child(2) {
+  left: 48%;
+  width: 15vw;
+  height: 15vw;
+  border-color: var(--motion-secondary);
+  animation-delay: -8s;
+}
+
+.motion-bubbles i:nth-child(3) {
+  left: 82%;
+  width: 5vw;
+  height: 5vw;
+  animation-delay: -14s;
+}
+
+.motion-spotlight i {
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--motion-primary), transparent 46%);
+  filter: blur(20px);
+  animation: motion-spotlight var(--motion-duration, 17s) ease-in-out infinite;
+}
+
+.motion-spotlight i:nth-child(2) {
+  background: radial-gradient(circle, var(--motion-secondary), transparent 42%);
+  animation-delay: -8s;
+  animation-direction: reverse;
+}
+
+.motion-pulse {
+  background:
+    radial-gradient(circle at 24% 32%, transparent 0 10%, var(--motion-primary) 10.4%, transparent 11%),
+    radial-gradient(circle at 78% 68%, transparent 0 15%, var(--motion-secondary) 15.3%, transparent 16%);
+  background-size: 100% 100%;
+  animation: motion-pulse calc(var(--motion-duration, 17s) / 2) ease-in-out infinite;
+}
+
+.motion-scanlines {
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 5px,
+    var(--motion-primary) 6px,
+    transparent 7px
+  );
+  opacity: calc(var(--motion-opacity, 0.6) * 0.2);
+  animation: motion-scan 6s linear infinite;
+}
+
+.motion-rain {
+  background-image: repeating-linear-gradient(
+    120deg,
+    transparent 0 35px,
+    var(--motion-primary) 36px 38px,
+    transparent 39px 70px
+  );
+  opacity: calc(var(--motion-opacity, 0.6) * 0.2);
+  animation: motion-rain calc(var(--motion-duration, 17s) / 3) linear infinite;
+}
+
+.motion-snow {
+  background-image:
+    radial-gradient(circle, var(--motion-primary) 0 2px, transparent 3px),
+    radial-gradient(circle, var(--motion-secondary) 0 3px, transparent 4px),
+    radial-gradient(circle, var(--motion-primary) 0 1px, transparent 2px);
+  background-size: 90px 90px, 150px 150px, 55px 55px;
+  animation: motion-snow calc(var(--motion-duration, 17s) * 1.3) linear infinite;
+}
+
+.motion-fireflies {
+  background-image:
+    radial-gradient(circle, var(--motion-primary) 0 2px, transparent 7px),
+    radial-gradient(circle, var(--motion-secondary) 0 1px, transparent 5px);
+  background-size: 180px 180px, 120px 120px;
+  animation: motion-firefly calc(var(--motion-duration, 17s) / 2) ease-in-out infinite;
+}
+
+.motion-topography {
+  background-image:
+    repeating-radial-gradient(ellipse at 28% 40%, transparent 0 18px, var(--motion-primary) 19px 20px, transparent 21px 34px),
+    repeating-radial-gradient(ellipse at 82% 62%, transparent 0 24px, var(--motion-secondary) 25px 26px, transparent 27px 44px);
+  opacity: calc(var(--motion-opacity, 0.6) * 0.18);
+  animation: motion-topo var(--motion-duration, 17s) linear infinite;
+}
+
+.motion-marquee i {
+  top: 20%;
+  left: -45%;
+  width: 45%;
+  height: 12px;
+  background: var(--motion-primary);
+  box-shadow: 0 50px var(--motion-secondary), 0 100px var(--motion-primary);
+  transform: skewX(-28deg);
+  animation: motion-marquee calc(var(--motion-duration, 17s) / 2) linear infinite;
+}
+
+.motion-constellation {
+  background-image:
+    linear-gradient(35deg, transparent 46%, var(--motion-primary) 47% 48%, transparent 49%),
+    radial-gradient(circle, var(--motion-secondary) 0 2px, transparent 3px);
+  background-size: 230px 230px, 115px 115px;
+  opacity: calc(var(--motion-opacity, 0.6) * 0.35);
+  animation: motion-stars var(--motion-duration, 17s) linear infinite;
+}
+
+.motion-prism i {
+  inset: 5%;
+  clip-path: polygon(50% 0, 100% 28%, 82% 100%, 18% 100%, 0 28%);
+  background: conic-gradient(
+    from 20deg,
+    var(--motion-primary),
+    transparent,
+    var(--motion-secondary),
+    transparent,
+    var(--motion-primary)
+  );
+  filter: blur(44px);
+  animation: motion-prism var(--motion-duration, 17s) linear infinite;
+}
+
+.motion-liquid i {
+  top: -30%;
+  left: -10%;
+  width: 120%;
+  height: 100%;
+  border-radius: 34% 66% 47% 53%;
+  background: var(--motion-primary);
+  filter: blur(80px);
+  animation: motion-liquid var(--motion-duration, 17s) ease-in-out infinite;
+}
+
+.motion-liquid i:nth-child(2) {
+  top: 40%;
+  left: 20%;
+  background: var(--motion-secondary);
+  animation-delay: -9s;
+}
+
+.motion-squares {
+  background-image:
+    linear-gradient(var(--motion-primary) 22%, transparent 22%),
+    linear-gradient(90deg, var(--motion-secondary) 18%, transparent 18%);
+  background-size: 120px 120px;
+  opacity: calc(var(--motion-opacity, 0.6) * 0.22);
+  animation: motion-squares var(--motion-duration, 17s) linear infinite;
+}
+
+.motion-rings {
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    transparent 0 45px,
+    var(--motion-primary) 47px 49px,
+    transparent 52px 78px
+  );
+  animation: motion-ring var(--motion-duration, 17s) ease-in-out infinite;
+}
+
+.motion-streaks {
+  background-image: repeating-linear-gradient(
+    155deg,
+    transparent 0 80px,
+    var(--motion-primary) 82px 84px,
+    transparent 86px 140px
+  );
+  opacity: calc(var(--motion-opacity, 0.6) * 0.28);
+  animation: motion-streak calc(var(--motion-duration, 17s) / 2) linear infinite;
+}
+
 @keyframes motion-orbit {
   0%,
   100% {
@@ -200,6 +429,114 @@
 @keyframes motion-noise {
   0% {
     transform: translate3d(0, 0, 0);
+  }
+
+  @keyframes motion-ribbon {
+    50% {
+      transform: translateX(12%) rotate(-5deg) scaleY(1.4);
+    }
+  }
+
+  @keyframes motion-hex {
+    to {
+      background-position: 78px 136px;
+    }
+  }
+
+  @keyframes motion-rise {
+    from {
+      transform: translateY(0) scale(0.65);
+    }
+    to {
+      transform: translateY(-145vh) scale(1.2);
+    }
+  }
+
+  @keyframes motion-spotlight {
+    0%,
+    100% {
+      transform: translate(-24%, -10%) scale(0.8);
+    }
+    50% {
+      transform: translate(26%, 18%) scale(1.25);
+    }
+  }
+
+  @keyframes motion-pulse {
+    50% {
+      transform: scale(1.18);
+      filter: hue-rotate(18deg);
+    }
+  }
+
+  @keyframes motion-scan {
+    to {
+      background-position-y: 7px;
+    }
+  }
+
+  @keyframes motion-rain {
+    to {
+      background-position: -70px 140px;
+    }
+  }
+
+  @keyframes motion-snow {
+    to {
+      background-position: 45px 180px, -60px 300px, 25px 110px;
+    }
+  }
+
+  @keyframes motion-firefly {
+    50% {
+      filter: brightness(1.8);
+      transform: translate(14px, -8px);
+    }
+  }
+
+  @keyframes motion-topo {
+    to {
+      background-position: 120px 70px, -90px 50px;
+    }
+  }
+
+  @keyframes motion-marquee {
+    to {
+      transform: translateX(330%) skewX(-28deg);
+    }
+  }
+
+  @keyframes motion-prism {
+    to {
+      transform: rotate(360deg) scale(1.14);
+    }
+  }
+
+  @keyframes motion-liquid {
+    50% {
+      border-radius: 62% 38% 66% 34%;
+      transform: translate(10%, 8%) rotate(30deg) scale(1.15);
+    }
+  }
+
+  @keyframes motion-squares {
+    to {
+      background-position: 120px 120px, -120px 120px;
+      transform: rotate(2deg);
+    }
+  }
+
+  @keyframes motion-ring {
+    50% {
+      background-size: 118% 118%;
+      transform: scale(1.05);
+    }
+  }
+
+  @keyframes motion-streak {
+    to {
+      background-position: -280px 180px;
+    }
   }
   25% {
     transform: translate3d(3%, -2%, 0);

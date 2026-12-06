@@ -9,7 +9,25 @@ export type BackgroundAnimation =
   | "grid"
   | "waves"
   | "stars"
-  | "noise";
+  | "noise"
+  | "ribbons"
+  | "hexagons"
+  | "confetti"
+  | "bubbles"
+  | "spotlight"
+  | "pulse"
+  | "scanlines"
+  | "rain"
+  | "snow"
+  | "fireflies"
+  | "topography"
+  | "marquee"
+  | "constellation"
+  | "prism"
+  | "liquid"
+  | "squares"
+  | "rings"
+  | "streaks";
 
 export type Project = {
   category: ProjectCategory;

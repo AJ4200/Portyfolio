@@ -1216,6 +1216,148 @@
   animation: motion-sample-noise 700ms steps(3) infinite;
 }
 
+.animation-ribbons {
+  background: linear-gradient(165deg, #171913 20%, #8b5cf6 42%, #22d3ee 62%, #171913 80%);
+  background-size: 180% 180%;
+  animation: motion-sample-orbit 5s ease-in-out infinite;
+}
+
+.animation-hexagons {
+  background-color: #171913;
+  background-image:
+    linear-gradient(30deg, #8b5cf6 12%, transparent 12.5%),
+    linear-gradient(150deg, #22d3ee 12%, transparent 12.5%);
+  background-size: 28px 48px;
+  animation: motion-sample-grid 4s linear infinite;
+}
+
+.animation-confetti {
+  background:
+    radial-gradient(circle at 20% 30%, #8b5cf6 0 4px, transparent 5px),
+    radial-gradient(circle at 75% 55%, #22d3ee 0 3px, transparent 4px),
+    linear-gradient(45deg, transparent 45%, #fff 46% 50%, transparent 51%);
+  background-size: 42px 42px, 55px 55px, 70px 70px;
+  animation: motion-sample-grid 3s linear infinite;
+}
+
+.animation-bubbles {
+  background:
+    radial-gradient(circle at 25% 75%, transparent 0 13px, #8b5cf6 14px 15px, transparent 16px),
+    radial-gradient(circle at 70% 35%, transparent 0 18px, #22d3ee 19px 20px, transparent 21px),
+    #171913;
+  animation: motion-sample-float 4s ease-in-out infinite;
+}
+
+.animation-spotlight {
+  background:
+    radial-gradient(circle at 30% 40%, #8b5cf6, transparent 40%),
+    radial-gradient(circle at 75% 65%, #22d3ee, transparent 35%),
+    #171913;
+  animation: motion-sample-orbit 5s ease-in-out infinite;
+}
+
+.animation-pulse {
+  background:
+    repeating-radial-gradient(circle at center, transparent 0 12px, #8b5cf6 13px 14px, transparent 16px 24px),
+    #171913;
+  animation: motion-sample-float 4s ease-in-out infinite;
+}
+
+.animation-scanlines {
+  background: repeating-linear-gradient(
+    180deg,
+    #171913 0 4px,
+    rgb(34 211 238 / 65%) 5px,
+    #171913 6px
+  );
+  animation: motion-sample-grid 2s linear infinite;
+}
+
+.animation-rain,
+.animation-streaks {
+  background: repeating-linear-gradient(
+    125deg,
+    #171913 0 25px,
+    #8b5cf6 26px 28px,
+    #171913 29px 48px
+  );
+  animation: motion-sample-grid 2.2s linear infinite;
+}
+
+.animation-snow {
+  background:
+    radial-gradient(circle, #fff 0 1px, transparent 2px),
+    radial-gradient(circle, #22d3ee 0 2px, transparent 3px),
+    #171913;
+  background-size: 22px 22px, 38px 38px;
+  animation: motion-sample-grid 4s linear infinite;
+}
+
+.animation-fireflies {
+  background:
+    radial-gradient(circle, #c8f169 0 2px, transparent 7px),
+    radial-gradient(circle, #facc15 0 1px, transparent 5px),
+    #171913;
+  background-size: 54px 54px, 36px 36px;
+  animation: motion-sample-noise 1.2s steps(3) infinite;
+}
+
+.animation-topography {
+  background:
+    repeating-radial-gradient(circle at 30% 40%, transparent 0 10px, #8b5cf6 11px 12px, transparent 13px 20px),
+    #171913;
+  animation: motion-sample-orbit 5s linear infinite;
+}
+
+.animation-marquee {
+  background:
+    linear-gradient(165deg, transparent 0 25%, #8b5cf6 26% 34%, transparent 35% 55%, #22d3ee 56% 64%, transparent 65%),
+    #171913;
+  background-size: 160% 100%;
+  animation: motion-sample-grid 3s linear infinite;
+}
+
+.animation-constellation {
+  background:
+    linear-gradient(35deg, transparent 47%, #8b5cf6 48% 49%, transparent 50%),
+    radial-gradient(circle, #22d3ee 0 2px, transparent 3px),
+    #171913;
+  background-size: 64px 64px, 32px 32px;
+  animation: motion-sample-grid 5s linear infinite;
+}
+
+.animation-prism {
+  background:
+    conic-gradient(from 20deg, #8b5cf6, transparent, #22d3ee, transparent, #8b5cf6),
+    #171913;
+  filter: saturate(1.4);
+  animation: motion-sample-orbit 5s linear infinite;
+}
+
+.animation-liquid {
+  background:
+    radial-gradient(ellipse at 30% 20%, #8b5cf6, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, #22d3ee, transparent 48%),
+    #171913;
+  animation: motion-sample-orbit 5s ease-in-out infinite;
+}
+
+.animation-squares {
+  background:
+    linear-gradient(#8b5cf6 20%, transparent 20%),
+    linear-gradient(90deg, #22d3ee 18%, transparent 18%),
+    #171913;
+  background-size: 35px 35px;
+  animation: motion-sample-grid 3s linear infinite;
+}
+
+.animation-rings {
+  background:
+    repeating-radial-gradient(circle, transparent 0 10px, #8b5cf6 11px 12px, transparent 13px 20px),
+    #171913;
+  animation: motion-sample-float 4s ease-in-out infinite;
+}
+
 .animation-none::after {
   position: absolute;
   inset: 0;
@@ -1234,6 +1376,94 @@
   gap: 12px;
   align-items: end;
   margin-top: 18px;
+}
+
+.control-group {
+  display: grid;
+  gap: 8px;
+}
+
+.control-group-label {
+  color: #55584f;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.segmented-control {
+  display: flex;
+  min-height: 48px;
+  gap: 3px;
+  border: 1px solid #cecec5;
+  border-radius: 10px;
+  padding: 3px;
+  background: #ecebe5;
+}
+
+.segmented-control label {
+  display: grid;
+  min-width: 72px;
+  flex: 1;
+  place-items: center;
+  border-radius: 7px;
+  padding: 7px 11px;
+  color: #777970;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.segmented-control label.active {
+  background: #fff;
+  color: #1f211c;
+  box-shadow: 0 2px 8px rgb(25 27 22 / 10%);
+}
+
+.segmented-control input {
+  position: absolute;
+  opacity: 0;
+}
+
+.speed-control label {
+  min-width: 58px;
+}
+
+.animation-intensity {
+  position: relative;
+}
+
+.animation-intensity output {
+  color: #62645c;
+  font-family: Consolas, monospace;
+  font-size: 9px;
+}
+
+.app-range-slider {
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #20221d, #c8f169);
+  cursor: pointer;
+}
+
+.app-range-slider::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  appearance: none;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #20221d;
+  box-shadow: 0 0 0 1px #20221d, 0 3px 10px rgb(0 0 0 / 18%);
+}
+
+.app-range-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #20221d;
+  box-shadow: 0 0 0 1px #20221d, 0 3px 10px rgb(0 0 0 / 18%);
 }
 
 .animation-color input {

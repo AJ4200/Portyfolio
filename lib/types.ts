@@ -2,6 +2,15 @@ export type ThemeId = string;
 
 export type FontId = string;
 
+export type BackgroundAnimation =
+  | "none"
+  | "aurora"
+  | "orbs"
+  | "grid"
+  | "waves"
+  | "stars"
+  | "noise";
+
 export type Project = {
   category: ProjectCategory;
   name: string;
@@ -70,6 +79,12 @@ export type SiteContent = {
   seoTitle: string;
   seoDescription: string;
   socialImageUrl: string;
+  backgroundAnimation: BackgroundAnimation;
+  animationColorMode: "theme" | "custom";
+  animationCustomColor: string;
+  animationSecondaryColor: string;
+  animationSpeed: "slow" | "medium" | "fast";
+  animationIntensity: number;
 };
 
 export type AuthUser = {

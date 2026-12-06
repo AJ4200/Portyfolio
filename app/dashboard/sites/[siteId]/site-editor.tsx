@@ -1067,6 +1067,152 @@ export function SiteEditor({
             <p className={`font-sample ${fontClasses[font] ?? ""}`}>
               {fonts.find((option) => option.id === font)?.sample}
             </p>
+            <div className="animation-controls">
+              <div className="animation-controls-heading">
+                <div>
+                  <p className="eyebrow">Background motion</p>
+                  <h3>Give the whole site a rhythm.</h3>
+                </div>
+                <span>Motion pauses for reduced-motion visitors</span>
+              </div>
+              <div className="animation-picker">
+                {(
+                  [
+                    ["none", "Still", "No animation"],
+                    ["aurora", "Aurora", "Flowing color fields"],
+                    ["orbs", "Orbs", "Floating soft spheres"],
+                    ["grid", "Grid", "Moving technical lines"],
+                    ["waves", "Waves", "Layered rolling bands"],
+                    ["stars", "Stars", "Slow drifting particles"],
+                    ["noise", "Grain", "Subtle textured motion"],
+                  ] as const
+                ).map(([id, name, description]) => (
+                  <label
+                    className={`animation-option ${
+                      content.backgroundAnimation === id ? "selected" : ""
+                    }`}
+                    key={id}
+                  >
+                    <input
+                      name="backgroundAnimation"
+                      type="radio"
+                      value={id}
+                      checked={content.backgroundAnimation === id}
+                      onChange={() =>
+                        updateContent("backgroundAnimation", id)
+                      }
+                    />
+                    <span className={`animation-sample animation-${id}`}>
+                      <i />
+                      <b />
+                    </span>
+                    <strong>{name}</strong>
+                    <small>{description}</small>
+                  </label>
+                ))}
+              </div>
+              <div className="animation-settings">
+                {content.animationColorMode === "theme" && (
+                  <>
+                    <input
+                      type="hidden"
+                      name="animationCustomColor"
+                      value={content.animationCustomColor}
+                    />
+                    <input
+                      type="hidden"
+                      name="animationSecondaryColor"
+                      value={content.animationSecondaryColor}
+                    />
+                  </>
+                )}
+                <label className="field-label">
+                  <span>Color source</span>
+                  <select
+                    className="field-select"
+                    name="animationColorMode"
+                    value={content.animationColorMode}
+                    onChange={(event) =>
+                      updateContent(
+                        "animationColorMode",
+                        event.target.value as "theme" | "custom",
+                      )
+                    }
+                  >
+                    <option value="theme">Use selected theme colors</option>
+                    <option value="custom">Use my custom colors</option>
+                  </select>
+                </label>
+                {content.animationColorMode === "custom" && (
+                  <>
+                    <label className="field-label animation-color">
+                      <span>Primary motion color</span>
+                      <input
+                        name="animationCustomColor"
+                        type="color"
+                        value={content.animationCustomColor}
+                        onChange={(event) =>
+                          updateContent(
+                            "animationCustomColor",
+                            event.target.value,
+                          )
+                        }
+                      />
+                    </label>
+                    <label className="field-label animation-color">
+                      <span>Secondary motion color</span>
+                      <input
+                        name="animationSecondaryColor"
+                        type="color"
+                        value={content.animationSecondaryColor}
+                        onChange={(event) =>
+                          updateContent(
+                            "animationSecondaryColor",
+                            event.target.value,
+                          )
+                        }
+                      />
+                    </label>
+                  </>
+                )}
+                <label className="field-label">
+                  <span>Speed</span>
+                  <select
+                    className="field-select"
+                    name="animationSpeed"
+                    value={content.animationSpeed}
+                    onChange={(event) =>
+                      updateContent(
+                        "animationSpeed",
+                        event.target.value as SiteContent["animationSpeed"],
+                      )
+                    }
+                  >
+                    <option value="slow">Slow / calm</option>
+                    <option value="medium">Medium / balanced</option>
+                    <option value="fast">Fast / energetic</option>
+                  </select>
+                </label>
+                <label className="field-label animation-intensity">
+                  <span>
+                    Intensity <b>{content.animationIntensity}%</b>
+                  </span>
+                  <input
+                    name="animationIntensity"
+                    type="range"
+                    min={10}
+                    max={100}
+                    value={content.animationIntensity}
+                    onChange={(event) =>
+                      updateContent(
+                        "animationIntensity",
+                        Number(event.target.value),
+                      )
+                    }
+                  />
+                </label>
+              </div>
+            </div>
           </section>
 
           <section className="editor-section">
@@ -2085,8 +2231,26 @@ export function SiteEditor({
               backgroundColor: selectedTheme.colors.background,
               backgroundImage: selectedTheme.colors.pattern,
               color: selectedTheme.colors.foreground,
-            }}
+              "--motion-primary":
+                content.animationColorMode === "custom"
+                  ? content.animationCustomColor
+                  : selectedTheme.colors.accent,
+              "--motion-secondary":
+                content.animationColorMode === "custom"
+                  ? content.animationSecondaryColor
+                  : selectedTheme.colors.surface,
+              "--motion-opacity": content.animationIntensity / 100,
+            } as React.CSSProperties}
           >
+            <div
+              className={`portfolio-background-motion preview-motion motion-${content.backgroundAnimation} motion-${content.animationSpeed}`}
+              aria-hidden="true"
+            >
+              <i />
+              <i />
+              <i />
+              <b />
+            </div>
             <span>{content.eyebrow}</span>
             <h2>{content.headline || "Your headline goes here."}</h2>
             <p>{content.bio}</p>

@@ -90,6 +90,12 @@ export function defaultSiteContent(name = ""): SiteContent {
     seoTitle: "",
     seoDescription: "",
     socialImageUrl: "",
+    backgroundAnimation: "none",
+    animationColorMode: "theme",
+    animationCustomColor: "#8b5cf6",
+    animationSecondaryColor: "#22d3ee",
+    animationSpeed: "medium",
+    animationIntensity: 60,
   };
 }
 

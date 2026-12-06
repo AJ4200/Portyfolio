@@ -1,4 +1,6 @@
 .portfolio-site {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   overflow: hidden;
   background-color: var(--portfolio-background);
@@ -6,6 +8,214 @@
   background-attachment: fixed;
   background-size: cover;
   color: var(--portfolio-foreground);
+}
+
+.portfolio-site > :not(.portfolio-background-motion) {
+  position: relative;
+  z-index: 1;
+}
+
+.portfolio-background-motion {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--motion-opacity, 0.6);
+}
+
+.portfolio-background-motion i,
+.portfolio-background-motion b {
+  position: absolute;
+  display: block;
+}
+
+.motion-none {
+  display: none;
+}
+
+.motion-aurora i {
+  top: -30%;
+  left: -15%;
+  width: 70vw;
+  height: 70vw;
+  border-radius: 44% 56% 63% 37%;
+  background: var(--motion-primary);
+  filter: blur(90px);
+  animation: motion-orbit var(--motion-duration, 17s) ease-in-out infinite;
+}
+
+.motion-aurora i:nth-child(2) {
+  top: 20%;
+  right: -20%;
+  left: auto;
+  width: 60vw;
+  height: 60vw;
+  background: var(--motion-secondary);
+  animation-delay: -7s;
+  animation-direction: reverse;
+}
+
+.motion-orbs i {
+  width: 24vw;
+  height: 24vw;
+  border: 1px solid var(--motion-primary);
+  border-radius: 50%;
+  background: var(--motion-primary);
+  filter: blur(36px);
+  animation: motion-float var(--motion-duration, 17s) ease-in-out infinite;
+}
+
+.motion-orbs i:nth-child(1) {
+  top: 15%;
+  left: 8%;
+}
+
+.motion-orbs i:nth-child(2) {
+  right: 9%;
+  bottom: 12%;
+  width: 18vw;
+  height: 18vw;
+  background: var(--motion-secondary);
+  animation-delay: -6s;
+}
+
+.motion-orbs i:nth-child(3) {
+  top: 52%;
+  left: 48%;
+  width: 11vw;
+  height: 11vw;
+  animation-delay: -12s;
+}
+
+.motion-grid {
+  opacity: calc(var(--motion-opacity, 0.6) * 0.38);
+  background-image:
+    linear-gradient(var(--motion-primary) 1px, transparent 1px),
+    linear-gradient(90deg, var(--motion-secondary) 1px, transparent 1px);
+  background-size: 54px 54px;
+  animation: motion-grid var(--motion-duration, 17s) linear infinite;
+}
+
+.motion-waves {
+  opacity: calc(var(--motion-opacity, 0.6) * 0.48);
+}
+
+.motion-waves i {
+  right: -25%;
+  bottom: -65%;
+  left: -25%;
+  height: 95%;
+  border-radius: 45% 55% 0 0;
+  background: var(--motion-primary);
+  animation: motion-wave var(--motion-duration, 17s) ease-in-out infinite;
+}
+
+.motion-waves i:nth-child(2) {
+  bottom: -73%;
+  background: var(--motion-secondary);
+  animation-delay: -5s;
+}
+
+.motion-waves i:nth-child(3) {
+  bottom: -80%;
+  opacity: 0.5;
+  animation-delay: -10s;
+}
+
+.motion-stars {
+  background-image:
+    radial-gradient(circle at 18% 23%, var(--motion-primary) 0 2px, transparent 3px),
+    radial-gradient(circle at 72% 35%, var(--motion-secondary) 0 1px, transparent 2px),
+    radial-gradient(circle at 43% 72%, var(--motion-primary) 0 2px, transparent 3px),
+    radial-gradient(circle at 85% 81%, var(--motion-secondary) 0 2px, transparent 3px);
+  background-size: 260px 260px, 190px 190px, 320px 320px, 230px 230px;
+  animation: motion-stars var(--motion-duration, 17s) linear infinite;
+}
+
+.motion-slow {
+  --motion-duration: 28s;
+}
+
+.motion-medium {
+  --motion-duration: 17s;
+}
+
+.motion-fast {
+  --motion-duration: 9s;
+}
+
+.motion-noise b {
+  inset: -40%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+  filter: contrast(130%);
+  animation: motion-noise 800ms steps(4) infinite;
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+}
+
+@keyframes motion-orbit {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0);
+  }
+  50% {
+    transform: translate3d(18vw, 12vh, 0) rotate(130deg);
+  }
+}
+
+@keyframes motion-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5vw, -8vh, 0) scale(1.18);
+  }
+}
+
+@keyframes motion-grid {
+  to {
+    background-position: 54px 54px, 54px 54px;
+  }
+}
+
+@keyframes motion-wave {
+  0%,
+  100% {
+    transform: translateX(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateX(12%) rotate(3deg);
+  }
+}
+
+@keyframes motion-stars {
+  to {
+    background-position: 260px 260px, -190px 190px, 320px -320px,
+      -230px -230px;
+  }
+}
+
+@keyframes motion-noise {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(3%, -2%, 0);
+  }
+  50% {
+    transform: translate3d(-2%, 3%, 0);
+  }
+  75% {
+    transform: translate3d(2%, 2%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-background-motion * {
+    animation: none !important;
+  }
 }
 
 .portfolio-container {

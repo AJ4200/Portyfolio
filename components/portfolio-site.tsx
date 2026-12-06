@@ -62,6 +62,21 @@ export function PortfolioSite({
     "--portfolio-surface": theme.colors.surface,
     "--portfolio-border": theme.colors.border,
     "--portfolio-pattern": theme.colors.pattern,
+    "--motion-primary":
+      site.content.animationColorMode === "custom"
+        ? site.content.animationCustomColor
+        : theme.colors.accent,
+    "--motion-secondary":
+      site.content.animationColorMode === "custom"
+        ? site.content.animationSecondaryColor
+        : theme.colors.surface,
+    "--motion-opacity": site.content.animationIntensity / 100,
+    "--motion-duration":
+      site.content.animationSpeed === "slow"
+        ? "28s"
+        : site.content.animationSpeed === "fast"
+          ? "9s"
+          : "17s",
     fontFamily: font.stack,
   } as CSSProperties;
   const navLabels: Record<string, string> = {
@@ -89,6 +104,15 @@ export function PortfolioSite({
 
   return (
     <main className={`portfolio-site ${fontClassName ?? ""}`} style={variables}>
+      <div
+        className={`portfolio-background-motion motion-${site.content.backgroundAnimation} motion-${site.content.animationSpeed}`}
+        aria-hidden="true"
+      >
+        <i />
+        <i />
+        <i />
+        <b />
+      </div>
       <PortfolioAnalytics siteId={site.id} />
       <script
         type="application/ld+json"

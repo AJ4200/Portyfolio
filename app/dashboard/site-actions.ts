@@ -236,6 +236,48 @@ export async function saveSiteAction(
         180,
       ),
       socialImageUrl: cleanUrl(String(formData.get("socialImageUrl") ?? "")),
+      backgroundAnimation: [
+        "none",
+        "aurora",
+        "orbs",
+        "grid",
+        "waves",
+        "stars",
+        "noise",
+      ].includes(String(formData.get("backgroundAnimation")))
+        ? (String(
+            formData.get("backgroundAnimation"),
+          ) as SiteContent["backgroundAnimation"])
+        : "none",
+      animationColorMode:
+        formData.get("animationColorMode") === "custom" ? "custom" : "theme",
+      animationCustomColor: /^#[0-9a-f]{6}$/i.test(
+        String(formData.get("animationCustomColor") ?? ""),
+      )
+        ? String(formData.get("animationCustomColor"))
+        : "#8b5cf6",
+      animationSecondaryColor: /^#[0-9a-f]{6}$/i.test(
+        String(formData.get("animationSecondaryColor") ?? ""),
+      )
+        ? String(formData.get("animationSecondaryColor"))
+        : "#22d3ee",
+      animationSpeed: ["slow", "medium", "fast"].includes(
+        String(formData.get("animationSpeed")),
+      )
+        ? (String(
+            formData.get("animationSpeed"),
+          ) as SiteContent["animationSpeed"])
+        : "medium",
+      animationIntensity: Math.min(
+        100,
+        Math.max(
+          10,
+          Number.parseInt(
+            String(formData.get("animationIntensity") ?? "60"),
+            10,
+          ) || 60,
+        ),
+      ),
     };
   } catch (error) {
     return {

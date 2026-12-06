@@ -19,7 +19,14 @@ export function getGoogleCredentials() {
   const clientSecret =
     process.env.GOOGLE_CLIENT_SECRET ?? process.env.AUTH_GOOGLE_SECRET;
 
-  if (!clientId || !clientSecret) return null;
+  if (
+    !clientId ||
+    !clientSecret ||
+    !clientId.endsWith(".apps.googleusercontent.com") ||
+    clientSecret.includes("REPLACE")
+  ) {
+    return null;
+  }
   return { clientId, clientSecret };
 }
 
@@ -29,8 +36,10 @@ export function getGoogleRedirectUri(requestUrl: string) {
     process.env.AUTH_GOOGLE_REDIRECT_URI;
   if (configured) return configured;
 
-  const appUrl = process.env.APP_URL ?? new URL(requestUrl).origin;
-  return new URL("/api/auth/google/callback", appUrl).toString();
+  return new URL(
+    "/api/auth/google/callback",
+    new URL(requestUrl).origin,
+  ).toString();
 }
 
 export function createPkcePair() {

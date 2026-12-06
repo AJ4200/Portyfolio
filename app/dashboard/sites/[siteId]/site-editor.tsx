@@ -144,6 +144,7 @@ export function SiteEditor({
   const [isPublished, setIsPublished] = useState(site.isPublished);
   const [content, setContent] = useState<SiteContent>(site.content);
   const [themeSearch, setThemeSearch] = useState("");
+  const [themePage, setThemePage] = useState(0);
   const [themeFilter, setThemeFilter] = useState<
     "all" | "favorites" | "recent"
   >("all");
@@ -181,6 +182,16 @@ export function SiteEditor({
     if (themeFilter === "recent") return recentThemes.includes(option.id);
     return true;
   });
+  const themesPerPage = 16;
+  const themePageCount = Math.max(
+    1,
+    Math.ceil(visibleThemes.length / themesPerPage),
+  );
+  const activeThemePage = Math.min(themePage, themePageCount - 1);
+  const paginatedThemes = visibleThemes.slice(
+    activeThemePage * themesPerPage,
+    (activeThemePage + 1) * themesPerPage,
+  );
   const visibleFonts = [...fonts]
     .filter(
       (option) =>
@@ -863,7 +874,10 @@ export function SiteEditor({
                 className="field-input"
                 type="search"
                 value={themeSearch}
-                onChange={(event) => setThemeSearch(event.target.value)}
+                onChange={(event) => {
+                  setThemeSearch(event.target.value);
+                  setThemePage(0);
+                }}
                 placeholder={`Search all ${themes.length} themes`}
               />
             </label>
@@ -873,15 +887,21 @@ export function SiteEditor({
                   className={themeFilter === filter ? "active" : ""}
                   type="button"
                   key={filter}
-                  onClick={() => setThemeFilter(filter)}
+                  onClick={() => {
+                    setThemeFilter(filter);
+                    setThemePage(0);
+                  }}
                 >
                   {filter}
                 </button>
               ))}
-              <span>{visibleThemes.length} themes</span>
+              <span>
+                {visibleThemes.length} themes · page {activeThemePage + 1} of{" "}
+                {themePageCount}
+              </span>
             </div>
             <div className="theme-picker">
-              {visibleThemes.map((option) => (
+              {paginatedThemes.map((option) => (
                 <div
                   className={`theme-option ${theme === option.id ? "selected" : ""}`}
                   key={option.id}
@@ -924,6 +944,52 @@ export function SiteEditor({
                   </label>
                 </div>
               ))}
+            </div>
+            <div className="theme-pagination" aria-label="Theme pages">
+              <button
+                type="button"
+                onClick={() =>
+                  setThemePage((page) => Math.max(0, page - 1))
+                }
+                disabled={activeThemePage === 0}
+                aria-label="Previous theme page"
+              >
+                ←
+              </button>
+              <span>
+                {activeThemePage * themesPerPage + 1}–
+                {Math.min(
+                  (activeThemePage + 1) * themesPerPage,
+                  visibleThemes.length,
+                )}{" "}
+                of {visibleThemes.length}
+              </span>
+              <div>
+                {Array.from({ length: themePageCount }, (_, page) => (
+                  <button
+                    className={page === activeThemePage ? "active" : ""}
+                    type="button"
+                    key={page}
+                    onClick={() => setThemePage(page)}
+                    aria-label={`Theme page ${page + 1}`}
+                    aria-current={page === activeThemePage ? "page" : undefined}
+                  >
+                    {page + 1}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setThemePage((page) =>
+                    Math.min(themePageCount - 1, page + 1),
+                  )
+                }
+                disabled={activeThemePage === themePageCount - 1}
+                aria-label="Next theme page"
+              >
+                →
+              </button>
             </div>
             <p
               className={`contrast-result ${

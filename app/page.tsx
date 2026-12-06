@@ -1,20 +1,43 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
+import { getCurrentUser } from "@/lib/auth";
+
+async function HomeAccountActions() {
+  const user = await getCurrentUser();
+  if (user) {
+    return (
+      <div className="nav-actions">
+        <Link className="text-link" href="/dashboard">
+          Hi, {user.name.split(" ")[0]}
+        </Link>
+        <Link className="button button-dark button-small" href="/dashboard">
+          Open dashboard <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div className="nav-actions">
+      <Link className="text-link" href="/login">
+        Sign in
+      </Link>
+      <Link className="button button-dark button-small" href="/signup">
+        Start building <span aria-hidden="true">↗</span>
+      </Link>
+    </div>
+  );
+}
 
 export default function Home() {
   return (
     <main className="landing pattern-surface">
       <nav className="landing-nav shell">
         <Logo />
-        <div className="nav-actions">
-          <Link className="text-link" href="/login">
-            Sign in
-          </Link>
-          <Link className="button button-dark button-small" href="/signup">
-            Start building <span aria-hidden="true">↗</span>
-          </Link>
-        </div>
+        <Suspense fallback={<span className="nav-loading">Loading account…</span>}>
+          <HomeAccountActions />
+        </Suspense>
       </nav>
 
       <section className="hero shell">

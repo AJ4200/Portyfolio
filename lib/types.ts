@@ -29,6 +29,15 @@ export type BackgroundAnimation =
   | "rings"
   | "streaks";
 
+export type ProfileFramePreset =
+  | "arch"
+  | "circle"
+  | "rounded"
+  | "organic"
+  | "diamond"
+  | "squircle"
+  | "custom";
+
 export type Project = {
   category: ProjectCategory;
   name: string;
@@ -103,6 +112,13 @@ export type SiteContent = {
   animationSecondaryColor: string;
   animationSpeed: "slow" | "medium" | "fast";
   animationIntensity: number;
+  profileFramePreset: ProfileFramePreset;
+  profileFrameColorMode: "theme" | "custom";
+  profileFrameColor: string;
+  profileFrameBorderWidth: number;
+  profileFrameRotation: number;
+  profileFrameShadow: number;
+  profileFrameRadii: [number, number, number, number];
 };
 
 export type AuthUser = {

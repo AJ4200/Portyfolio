@@ -26,6 +26,7 @@ import type {
   SiteRecord,
   ThemeId,
 } from "@/lib/types";
+import { profileFrameStyle } from "@/lib/profile-frame";
 
 type Props = {
   site: SiteRecord;
@@ -1492,6 +1493,231 @@ export function SiteEditor({
                   >
                     Remove PDF
                   </button>
+                )}
+              </div>
+            </div>
+            <div className="profile-frame-studio">
+              <div className="profile-frame-studio-preview">
+                <div
+                  className="profile-frame-studio-shape"
+                  style={profileFrameStyle(
+                    content,
+                    selectedTheme.colors.accent,
+                  )}
+                >
+                  <div
+                    className="profile-frame-studio-image"
+                    style={
+                      content.profileImageUrl
+                        ? {
+                            backgroundImage: `url("${content.profileImageUrl}")`,
+                          }
+                        : undefined
+                    }
+                  >
+                    {!content.profileImageUrl && (
+                      <span>{username.slice(0, 1).toUpperCase()}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="profile-frame-controls">
+                <div className="editor-section-heading compact">
+                  <span>↳</span>
+                  <div>
+                    <h3>Profile frame studio</h3>
+                    <p>Choose a preset or make the four corners entirely your own.</p>
+                  </div>
+                </div>
+                <div className="frame-preset-grid">
+                  {(
+                    [
+                      ["arch", "Arch"],
+                      ["circle", "Circle"],
+                      ["rounded", "Soft"],
+                      ["organic", "Organic"],
+                      ["diamond", "Diamond"],
+                      ["squircle", "Squircle"],
+                      ["custom", "Custom"],
+                    ] as const
+                  ).map(([id, name]) => (
+                    <label
+                      className={`frame-preset ${
+                        content.profileFramePreset === id ? "selected" : ""
+                      }`}
+                      key={id}
+                    >
+                      <input
+                        name="profileFramePreset"
+                        type="radio"
+                        value={id}
+                        checked={content.profileFramePreset === id}
+                        onChange={() =>
+                          updateContent("profileFramePreset", id)
+                        }
+                      />
+                      <span className={`frame-preset-shape frame-${id}`} />
+                      <strong>{name}</strong>
+                    </label>
+                  ))}
+                </div>
+                <div className="frame-control-grid">
+                  <div className="control-group">
+                    <span className="control-group-label">Frame color</span>
+                    <div className="segmented-control">
+                      <label
+                        className={
+                          content.profileFrameColorMode === "theme" ? "active" : ""
+                        }
+                      >
+                        <input
+                          name="profileFrameColorMode"
+                          type="radio"
+                          value="theme"
+                          checked={content.profileFrameColorMode === "theme"}
+                          onChange={() =>
+                            updateContent("profileFrameColorMode", "theme")
+                          }
+                        />
+                        Theme
+                      </label>
+                      <label
+                        className={
+                          content.profileFrameColorMode === "custom" ? "active" : ""
+                        }
+                      >
+                        <input
+                          name="profileFrameColorMode"
+                          type="radio"
+                          value="custom"
+                          checked={content.profileFrameColorMode === "custom"}
+                          onChange={() =>
+                            updateContent("profileFrameColorMode", "custom")
+                          }
+                        />
+                        Custom
+                      </label>
+                    </div>
+                  </div>
+                  {content.profileFrameColorMode === "theme" ? (
+                    <input
+                      type="hidden"
+                      name="profileFrameColor"
+                      value={content.profileFrameColor}
+                    />
+                  ) : (
+                    <label className="field-label animation-color">
+                      <span>Border color</span>
+                      <input
+                        name="profileFrameColor"
+                        type="color"
+                        value={content.profileFrameColor}
+                        onChange={(event) =>
+                          updateContent("profileFrameColor", event.target.value)
+                        }
+                      />
+                    </label>
+                  )}
+                  <label className="field-label">
+                    <span>Border width</span>
+                    <input
+                      className="app-range-slider"
+                      name="profileFrameBorderWidth"
+                      type="range"
+                      min={0}
+                      max={24}
+                      value={content.profileFrameBorderWidth}
+                      onChange={(event) =>
+                        updateContent(
+                          "profileFrameBorderWidth",
+                          Number(event.target.value),
+                        )
+                      }
+                    />
+                    <small>{content.profileFrameBorderWidth}px</small>
+                  </label>
+                  <label className="field-label">
+                    <span>Tilt</span>
+                    <input
+                      className="app-range-slider"
+                      name="profileFrameRotation"
+                      type="range"
+                      min={-12}
+                      max={12}
+                      value={content.profileFrameRotation}
+                      onChange={(event) =>
+                        updateContent(
+                          "profileFrameRotation",
+                          Number(event.target.value),
+                        )
+                      }
+                    />
+                    <small>{content.profileFrameRotation}°</small>
+                  </label>
+                  <label className="field-label">
+                    <span>Shadow</span>
+                    <input
+                      className="app-range-slider"
+                      name="profileFrameShadow"
+                      type="range"
+                      min={0}
+                      max={40}
+                      value={content.profileFrameShadow}
+                      onChange={(event) =>
+                        updateContent(
+                          "profileFrameShadow",
+                          Number(event.target.value),
+                        )
+                      }
+                    />
+                    <small>{content.profileFrameShadow}px</small>
+                  </label>
+                </div>
+                {content.profileFramePreset === "custom" && (
+                  <div className="custom-frame-radius">
+                    <input
+                      type="hidden"
+                      name="profileFrameRadii"
+                      value={content.profileFrameRadii.join(",")}
+                    />
+                    {(
+                      [
+                        "Top left",
+                        "Top right",
+                        "Bottom right",
+                        "Bottom left",
+                      ] as const
+                    ).map((label, index) => (
+                      <label className="field-label" key={label}>
+                        <span>{label}</span>
+                        <input
+                          className="app-range-slider"
+                          type="range"
+                          min={0}
+                          max={50}
+                          value={content.profileFrameRadii[index]}
+                          onChange={(event) => {
+                            const radii = [...content.profileFrameRadii] as [
+                              number,
+                              number,
+                              number,
+                              number,
+                            ];
+                            radii[index] = Number(event.target.value);
+                            updateContent("profileFrameRadii", radii);
+                          }}
+                        />
+                        <small>{content.profileFrameRadii[index]}%</small>
+                      </label>
+                    ))}
+                  </div>
+                )}
+                {content.profileFramePreset !== "custom" && (
+                  <input
+                    type="hidden"
+                    name="profileFrameRadii"
+                    value={content.profileFrameRadii.join(",")}
+                  />
                 )}
               </div>
             </div>

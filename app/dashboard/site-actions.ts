@@ -296,6 +296,63 @@ export async function saveSiteAction(
           ) || 60,
         ),
       ),
+      profileFramePreset: [
+          "arch",
+          "circle",
+          "rounded",
+          "organic",
+          "diamond",
+          "squircle",
+          "custom",
+        ].includes(String(formData.get("profileFramePreset")))
+          ? (String(
+              formData.get("profileFramePreset"),
+            ) as SiteContent["profileFramePreset"])
+          : "arch",
+        profileFrameColorMode:
+          formData.get("profileFrameColorMode") === "custom" ? "custom" : "theme",
+        profileFrameColor: /^#[0-9a-f]{6}$/i.test(
+          String(formData.get("profileFrameColor") ?? ""),
+        )
+          ? String(formData.get("profileFrameColor"))
+          : "#c8f169",
+        profileFrameBorderWidth: Math.min(
+          24,
+          Math.max(
+            0,
+            Number.parseInt(
+              String(formData.get("profileFrameBorderWidth") ?? "0"),
+              10,
+            ) || 0,
+          ),
+        ),
+        profileFrameRotation: Math.min(
+          12,
+          Math.max(
+            -12,
+            Number.parseInt(
+              String(formData.get("profileFrameRotation") ?? "0"),
+              10,
+            ) || 0,
+          ),
+        ),
+        profileFrameShadow: Math.min(
+          40,
+          Math.max(
+            0,
+            Number.parseInt(
+              String(formData.get("profileFrameShadow") ?? "0"),
+              10,
+            ) || 0,
+          ),
+        ),
+        profileFrameRadii: String(formData.get("profileFrameRadii") ?? "")
+          .split(",")
+          .map((value) =>
+            Math.min(50, Math.max(0, Number.parseInt(value, 10) || 0)),
+          )
+          .concat([0, 0, 0, 0])
+          .slice(0, 4) as [number, number, number, number],
     };
   } catch (error) {
     return {

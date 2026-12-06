@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import { PortfolioContactForm } from "@/components/portfolio-contact-form";
 import { PortfolioAnalytics } from "@/components/portfolio-analytics";
 import { ReportSite } from "@/components/report-site";
+import { profileFrameStyle } from "@/lib/profile-frame";
 import { fonts, themes } from "@/lib/site";
 import type { SiteRecord } from "@/lib/types";
 
@@ -159,19 +160,29 @@ export function PortfolioSite({
         </div>
 
         <div className="portfolio-portrait">
-          {site.content.profileImageUrl ? (
-            <Image
-              src={site.content.profileImageUrl}
-              alt={`${ownerName}'s profile`}
-              fill
-              sizes="(max-width: 700px) 90vw, 420px"
-              unoptimized
-            />
-          ) : (
-            <div className="portfolio-monogram" aria-hidden="true">
-              {ownerName.slice(0, 1).toUpperCase()}
+          <div
+            className="profile-frame"
+            style={profileFrameStyle(
+              site.content,
+              theme.colors.accent,
+            )}
+          >
+            <div className="profile-frame-content">
+              {site.content.profileImageUrl ? (
+                <Image
+                  src={site.content.profileImageUrl}
+                  alt={`${ownerName}'s profile`}
+                  fill
+                  sizes="(max-width: 700px) 90vw, 420px"
+                  unoptimized
+                />
+              ) : (
+                <div className="portfolio-monogram" aria-hidden="true">
+                  {ownerName.slice(0, 1).toUpperCase()}
+                </div>
+              )}
             </div>
-          )}
+          </div>
           <span className="portrait-orbit" aria-hidden="true" />
         </div>
       </section>

@@ -666,10 +666,23 @@
   justify-self: end;
 }
 
-.portfolio-portrait img {
+.profile-frame {
+  position: absolute;
+  inset: 0;
+  transition: transform 180ms ease;
+}
+
+.profile-frame-content {
+  position: absolute;
+  inset: var(--frame-inset, 0);
+  overflow: hidden;
+  border-radius: var(--frame-radius);
+  clip-path: var(--frame-clip);
+}
+
+.portfolio-portrait .profile-frame img {
   position: relative;
   z-index: 1;
-  border-radius: 48% 48% 4px 4px;
   object-fit: cover;
   filter: saturate(0.85);
 }
@@ -682,7 +695,6 @@
   height: 100%;
   place-items: center;
   border: 1px solid var(--portfolio-border);
-  border-radius: 48% 48% 4px 4px;
   background: var(--portfolio-surface);
   color: var(--portfolio-accent);
   font-family: Georgia, serif;

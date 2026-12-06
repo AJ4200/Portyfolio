@@ -96,6 +96,13 @@ export function defaultSiteContent(name = ""): SiteContent {
     animationSecondaryColor: "#22d3ee",
     animationSpeed: "medium",
     animationIntensity: 60,
+    profileFramePreset: "arch",
+    profileFrameColorMode: "theme",
+    profileFrameColor: "#c8f169",
+    profileFrameBorderWidth: 0,
+    profileFrameRotation: 0,
+    profileFrameShadow: 0,
+    profileFrameRadii: [48, 48, 8, 8],
   };
 }
 
@@ -146,6 +153,16 @@ export function mergeSiteContent(
     navOrder: Array.isArray(content?.navOrder)
       ? content.navOrder
       : fallback.navOrder,
+    profileFrameRadii:
+      Array.isArray(content?.profileFrameRadii) &&
+      content.profileFrameRadii.length === 4
+        ? (content.profileFrameRadii.slice(0, 4) as [
+            number,
+            number,
+            number,
+            number,
+          ])
+        : fallback.profileFrameRadii,
   };
 }
 
